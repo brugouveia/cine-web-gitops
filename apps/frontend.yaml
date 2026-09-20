@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: ghcr.io/OWNER/cine-web-frontend:latest
+          image: ghcr.io/brugouveia/cine-web/cine-web-frontend:44615cd
           ports:
             - containerPort: 80
           readinessProbe:
