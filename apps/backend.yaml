@@ -19,14 +19,14 @@ spec:
         - name: ghcr-pull
       initContainers:
         - name: prisma-migrate
-          image: ghcr.io/brugouveia/cine-web/cine-web-backend:ba4825d
+          image: ghcr.io/brugouveia/cine-web/cine-web-backend:7c060d5
           command: ["npx", "prisma", "migrate", "deploy"]
           env:
             - name: DATABASE_URL
               value: postgresql://postgres:postgres@postgres:5432/cine-web?schema=public
       containers:
         - name: backend
-          image: ghcr.io/brugouveia/cine-web/cine-web-backend:ba4825d
+          image: ghcr.io/brugouveia/cine-web/cine-web-backend:7c060d5
           ports:
             - containerPort: 3000
           env:
