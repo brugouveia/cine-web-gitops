@@ -16,19 +16,42 @@ spec:
   validationFailureAction: Enforce
   background: false
   rules:
-    - name: verify-backend-signature
+    - name: verify-cosign-signatures
       match:
         any:
           - resources:
               kinds:
                 - Pod
+              namespaces:
+                - cine-web
+      verifyImages:
+        - imageReferences:
+            - "ghcr.io/brugouveia/cine-web/cine-web-backend*"
+            - "ghcr.io/brugouveia/cine-web/cine-web-frontend*"
+          required: true
+          verifyDigest: true
+          failureAction: Enforce
+          attestors:
+            - entries:
+                - keyless:
+                    subject: "https://github.com/brugouveia/cine-web/.github/workflows/deploy.yml@refs/heads/main"
+                    issuer: "https://token.actions.githubusercontent.com"
+                    rekor:
+                      url: https://rekor.sigstore.dev
+    - name: verify-backend-pattern
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - cine-web
               selector:
                 matchLabels:
                   app: backend
       validate:
         message: >-
-          Backend image signature verification failed.
-          Image must be signed by the trusted CI pipeline.
+          Backend image must use the trusted CI pipeline image with digest.
         pattern:
           spec:
             initContainers:
@@ -37,19 +60,20 @@ spec:
             containers:
               - name: backend
                 image: "ghcr.io/brugouveia/cine-web/cine-web-backend@sha256:*"
-    - name: verify-frontend-signature
+    - name: verify-frontend-pattern
       match:
         any:
           - resources:
               kinds:
                 - Pod
+              namespaces:
+                - cine-web
               selector:
                 matchLabels:
                   app: frontend
       validate:
         message: >-
-          Frontend image signature verification failed.
-          Image must be signed by the trusted CI pipeline.
+          Frontend image must use the trusted CI pipeline image with digest.
         pattern:
           spec:
             containers:
