@@ -23,7 +23,10 @@ spec:
           command: ["npx", "prisma", "migrate", "deploy"]
           env:
             - name: DATABASE_URL
-              value: postgresql://postgres:postgres@postgres:5432/cine-web?schema=public
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: DATABASE_URL
       containers:
         - name: backend
           image: ghcr.io/brugouveia/cine-web/cine-web-backend:7c060d5
@@ -31,7 +34,10 @@ spec:
             - containerPort: 3000
           env:
             - name: DATABASE_URL
-              value: postgresql://postgres:postgres@postgres:5432/cine-web?schema=public
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: DATABASE_URL
           readinessProbe:
             httpGet:
               path: /health
