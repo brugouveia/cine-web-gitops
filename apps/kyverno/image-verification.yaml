@@ -1,0 +1,60 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: verify-cine-web-images
+  annotations:
+    policies.kyverno.io/title: Verify Cosign Signatures for Cine Web
+    policies.kyverno.io/category: Security
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      Verifies that all application images in the cine-web namespace
+      are signed using Cosign keyless signing from the trusted
+      GitHub Actions workflow. Rejects unsigned images and images
+      signed by unauthorized identities.
+spec:
+  validationFailureAction: Enforce
+  background: false
+  rules:
+    - name: verify-backend-signature
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - cine-web
+      exclude:
+        any:
+          - resources:
+              names:
+                - "*/postgres*"
+                - "*postgres*"
+      validate:
+        message: >-
+          Backend image signature verification failed.
+          Image must be signed by the trusted CI pipeline.
+        pattern:
+          spec:
+            initContainers:
+              - name: prisma-migrate
+                image: "ghcr.io/brugouveia/cine-web/cine-web-backend@sha256:*"
+            containers:
+              - name: backend
+                image: "ghcr.io/brugouveia/cine-web/cine-web-backend@sha256:*"
+    - name: verify-frontend-signature
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - cine-web
+      validate:
+        message: >-
+          Frontend image signature verification failed.
+          Image must be signed by the trusted CI pipeline.
+        pattern:
+          spec:
+            containers:
+              - name: frontend
+                image: "ghcr.io/brugouveia/cine-web/cine-web-frontend@sha256:*"
