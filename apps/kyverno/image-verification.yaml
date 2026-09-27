@@ -7,11 +7,6 @@ metadata:
     policies.kyverno.io/title: Verify Cosign Signatures for Cine Web
     policies.kyverno.io/category: Security
     policies.kyverno.io/severity: high
-    policies.kyverno.io/description: >-
-      Verifies that all application images in the cine-web namespace
-      are signed using Cosign keyless signing from the trusted
-      GitHub Actions workflow. Rejects unsigned images and images
-      signed by unauthorized identities.
 spec:
   validationFailureAction: Enforce
   background: false
@@ -50,8 +45,7 @@ spec:
                 matchLabels:
                   app: backend
       validate:
-        message: >-
-          Backend image must use the trusted CI pipeline image with digest.
+        message: Backend and prisma-migrate must use the trusted backend image by digest.
         pattern:
           spec:
             initContainers:
@@ -72,8 +66,7 @@ spec:
                 matchLabels:
                   app: frontend
       validate:
-        message: >-
-          Frontend image must use the trusted CI pipeline image with digest.
+        message: Frontend must use the trusted frontend image by digest.
         pattern:
           spec:
             containers:
