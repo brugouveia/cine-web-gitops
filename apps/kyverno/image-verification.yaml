@@ -3,6 +3,7 @@ kind: ClusterPolicy
 metadata:
   name: verify-cine-web-images
   annotations:
+    argocd.argoproj.io/sync-wave: "-1"
     policies.kyverno.io/title: Verify Cosign Signatures for Cine Web
     policies.kyverno.io/category: Security
     policies.kyverno.io/severity: high
@@ -21,14 +22,9 @@ spec:
           - resources:
               kinds:
                 - Pod
-              namespaces:
-                - cine-web
-      exclude:
-        any:
-          - resources:
-              names:
-                - "*/postgres*"
-                - "*postgres*"
+              selector:
+                matchLabels:
+                  app: backend
       validate:
         message: >-
           Backend image signature verification failed.
@@ -47,8 +43,9 @@ spec:
           - resources:
               kinds:
                 - Pod
-              namespaces:
-                - cine-web
+              selector:
+                matchLabels:
+                  app: frontend
       validate:
         message: >-
           Frontend image signature verification failed.
