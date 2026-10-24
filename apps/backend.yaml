@@ -38,6 +38,14 @@ spec:
                 secretKeyRef:
                   name: postgres-secret
                   key: DATABASE_URL
+            - name: OTEL_SERVICE_NAME
+              value: cine-web-backend
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://otel-collector.observability.svc.cluster.local:4318
+            - name: OTEL_RESOURCE_ATTRIBUTES
+              value: deployment.environment=pilot,service.name=cine-web-backend
+            - name: DEPLOYMENT_SCENARIO
+              value: unknown
           readinessProbe:
             httpGet:
               path: /health

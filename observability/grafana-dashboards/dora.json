@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-dora
+  namespace: observability
+  labels:
+    grafana_dashboard: "1"
+data:
+  dora.json: |
+    {
+      "title": "CineWeb - DORA Metrics",
+      "uid": "cineweb-dora",
+      "timezone": "browser",
+      "schemaVersion": 39,
+      "version": 1,
+      "refresh": "1m",
+      "panels": [
+        {"type": "stat", "title": "Deployment Frequency (per week)", "targets": [{"expr": "sum(increase(dora_deployments_total[7d]))"}], "gridPos": {"h": 6, "w": 6, "x": 0, "y": 0}},
+        {"type": "stat", "title": "Lead Time (median s)", "targets": [{"expr": "dora_lead_time_seconds{quantile=\"0.5\"}"}], "gridPos": {"h": 6, "w": 6, "x": 6, "y": 0}},
+        {"type": "stat", "title": "Change Failure Rate", "targets": [{"expr": "dora_change_failure_rate"}], "gridPos": {"h": 6, "w": 6, "x": 12, "y": 0}},
+        {"type": "stat", "title": "MTTR (s)", "targets": [{"expr": "dora_mttr_seconds"}], "gridPos": {"h": 6, "w": 6, "x": 18, "y": 0}},
+        {"type": "timeseries", "title": "Deployments by Scenario", "targets": [{"expr": "sum by (scenario) (dora_deployments_total)"}], "gridPos": {"h": 8, "w": 24, "x": 0, "y": 6}}
+      ]
+    }
