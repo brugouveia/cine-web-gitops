@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: experiment-config
+  namespace: cine-web
+data:
+  DEPLOY_ENV: "pilot"
+  DEPLOYMENT_SCENARIO: "unknown"

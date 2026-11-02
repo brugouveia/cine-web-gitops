@@ -42,10 +42,20 @@ spec:
               value: cine-web-backend
             - name: OTEL_EXPORTER_OTLP_ENDPOINT
               value: http://otel-collector.observability.svc.cluster.local:4318
-            - name: OTEL_RESOURCE_ATTRIBUTES
-              value: deployment.environment=pilot,service.name=cine-web-backend
+            - name: OTEL_EXPORTER_OTLP_PROTOCOL
+              value: http/protobuf
+            - name: DEPLOY_ENV
+              valueFrom:
+                configMapKeyRef:
+                  name: experiment-config
+                  key: DEPLOY_ENV
+                  optional: true
             - name: DEPLOYMENT_SCENARIO
-              value: unknown
+              valueFrom:
+                configMapKeyRef:
+                  name: experiment-config
+                  key: DEPLOYMENT_SCENARIO
+                  optional: true
           readinessProbe:
             httpGet:
               path: /health

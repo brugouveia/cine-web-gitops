@@ -26,10 +26,11 @@ data:
 
     connectors:
       spanmetrics:
+        namespace: traces.span.metrics
         dimensions:
-          - name: http.method
+          - name: http.request.method
           - name: http.route
-          - name: http.status_code
+          - name: http.response.status_code
           - name: deployment.scenario
         metrics_expiration: 5m
 

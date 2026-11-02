@@ -6,23 +6,25 @@ metadata:
   labels:
     grafana_datasource: "1"
 data:
-  datasources.yaml: |
+  datasources.yaml: |-
     apiVersion: 1
     datasources:
       - name: Prometheus
+        uid: prometheus
         type: prometheus
         access: proxy
         url: http://kube-prometheus-stack-prometheus.observability.svc:9090
         isDefault: true
         editable: true
       - name: Tempo
+        uid: tempo
         type: tempo
         access: proxy
         url: http://tempo.observability.svc:3100
         editable: true
         jsonData:
           httpMethod: GET
-          tracesToLogsV2:
-            datasourceUid: ''
+          tracesToMetrics:
+            datasourceUid: prometheus
           serviceMap:
-            datasourceUid: 'Prometheus'
+            datasourceUid: prometheus
