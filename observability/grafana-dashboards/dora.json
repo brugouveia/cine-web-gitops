@@ -8,84 +8,390 @@ metadata:
 data:
   dora.json: |-
     {
-      "title": "CineWeb - Delivery Signals",
+      "title": "CineWeb - DORA Metrics",
       "uid": "cineweb-dora",
       "timezone": "browser",
       "schemaVersion": 39,
-      "version": 2,
+      "version": 3,
       "refresh": "30s",
+      "time": {"from": "now-7d", "to": "now"},
+      "templating": {
+        "list": [
+          {
+            "name": "scenario",
+            "label": "Scenario",
+            "type": "query",
+            "datasource": {"type": "prometheus", "uid": "prometheus"},
+            "query": {
+              "query": "label_values(dora_runs_total, scenario)",
+              "refId": "StandardVariableQuery"
+            },
+            "includeAll": true,
+            "multi": true,
+            "allValue": ".*",
+            "current": {"text": "All", "value": "$__all"},
+            "refresh": 2
+          }
+        ]
+      },
       "panels": [
         {
           "type": "stat",
-          "title": "Available Replicas",
+          "title": "Deployment Frequency (per week)",
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "targets": [
-            {"expr": "sum(kube_deployment_status_replicas_available{namespace=\"cine-web\"})"}
+            {
+              "refId": "A",
+              "expr": "dora_deployment_frequency_per_week{scenario=~\"$scenario\"}",
+              "legendFormat": "{{scenario}}"
+            }
           ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "decimals": 2,
+              "noValue": "no data"
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+            "orientation": "auto",
+            "textMode": "auto",
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "auto"
+          },
           "gridPos": {"h": 6, "w": 6, "x": 0, "y": 0}
         },
         {
           "type": "stat",
-          "title": "Desired Replicas",
+          "title": "Change Lead Time (median)",
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "targets": [
-            {"expr": "sum(kube_deployment_spec_replicas{namespace=\"cine-web\"})"}
+            {
+              "refId": "A",
+              "expr": "dora_change_lead_time_seconds{scenario=~\"$scenario\",stat=\"median\"}",
+              "legendFormat": "{{scenario}}"
+            }
           ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "decimals": 1,
+              "noValue": "no data"
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+            "orientation": "auto",
+            "textMode": "auto",
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "auto"
+          },
           "gridPos": {"h": 6, "w": 6, "x": 6, "y": 0}
         },
         {
           "type": "stat",
-          "title": "Ready Pods",
+          "title": "Change Failure Rate",
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "targets": [
-            {"expr": "sum(kube_pod_status_ready{namespace=\"cine-web\",condition=\"true\"})"}
+            {
+              "refId": "A",
+              "expr": "dora_change_failure_rate{scenario=~\"$scenario\"}",
+              "legendFormat": "{{scenario}}"
+            }
           ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "decimals": 2,
+              "min": 0,
+              "max": 1,
+              "noValue": "no data",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {"color": "green", "value": null},
+                  {"color": "yellow", "value": 0.15},
+                  {"color": "red", "value": 0.3}
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+            "orientation": "auto",
+            "textMode": "auto",
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "auto"
+          },
           "gridPos": {"h": 6, "w": 6, "x": 12, "y": 0}
         },
         {
           "type": "stat",
-          "title": "Container Restarts (1h)",
+          "title": "Failed Deployment Recovery Time (median)",
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "targets": [
-            {"expr": "sum(increase(kube_pod_container_status_restarts_total{namespace=\"cine-web\"}[1h]))"}
+            {
+              "refId": "A",
+              "expr": "dora_failed_deployment_recovery_seconds{scenario=~\"$scenario\",stat=\"median\"}",
+              "legendFormat": "{{scenario}}"
+            }
           ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "decimals": 1,
+              "noValue": "no data"
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+            "orientation": "auto",
+            "textMode": "auto",
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "auto"
+          },
           "gridPos": {"h": 6, "w": 6, "x": 18, "y": 0}
         },
         {
           "type": "timeseries",
-          "title": "Replica Availability by Deployment",
+          "title": "Deployment Frequency by Scenario",
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "targets": [
-            {"expr": "sum by (deployment) (kube_deployment_status_replicas_available{namespace=\"cine-web\"})", "legendFormat": "{{deployment}}"}
+            {
+              "refId": "A",
+              "expr": "dora_deployment_frequency_per_week{scenario=~\"$scenario\"}",
+              "legendFormat": "{{scenario}}"
+            }
           ],
+          "fieldConfig": {
+            "defaults": {"unit": "short", "custom": {"drawStyle": "line", "lineWidth": 2, "fillOpacity": 10}},
+            "overrides": []
+          },
           "gridPos": {"h": 8, "w": 12, "x": 0, "y": 6}
         },
         {
           "type": "timeseries",
-          "title": "Container Restarts by Pod",
+          "title": "Change Lead Time by Scenario",
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "targets": [
-            {"expr": "sum by (pod) (increase(kube_pod_container_status_restarts_total{namespace=\"cine-web\"}[5m]))", "legendFormat": "{{pod}}"}
+            {
+              "refId": "A",
+              "expr": "dora_change_lead_time_seconds{scenario=~\"$scenario\",stat=\"median\"}",
+              "legendFormat": "{{scenario}} median"
+            },
+            {
+              "refId": "B",
+              "expr": "dora_change_lead_time_seconds{scenario=~\"$scenario\",stat=\"p95\"}",
+              "legendFormat": "{{scenario}} p95"
+            }
           ],
+          "fieldConfig": {
+            "defaults": {"unit": "s", "custom": {"drawStyle": "line", "lineWidth": 2, "fillOpacity": 10}},
+            "overrides": []
+          },
           "gridPos": {"h": 8, "w": 12, "x": 12, "y": 6}
+        },
+        {
+          "type": "timeseries",
+          "title": "Change Failure Rate by Scenario",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "dora_change_failure_rate{scenario=~\"$scenario\"}",
+              "legendFormat": "{{scenario}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "min": 0,
+              "max": 1,
+              "custom": {"drawStyle": "line", "lineWidth": 2, "fillOpacity": 10}
+            },
+            "overrides": []
+          },
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 14}
+        },
+        {
+          "type": "timeseries",
+          "title": "Failed Deployment Recovery Time by Scenario",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "dora_failed_deployment_recovery_seconds{scenario=~\"$scenario\",stat=\"median\"}",
+              "legendFormat": "{{scenario}} median"
+            },
+            {
+              "refId": "B",
+              "expr": "dora_failed_deployment_recovery_seconds{scenario=~\"$scenario\",stat=\"p95\"}",
+              "legendFormat": "{{scenario}} p95"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {"unit": "s", "custom": {"drawStyle": "line", "lineWidth": 2, "fillOpacity": 10}},
+            "overrides": []
+          },
+          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 14}
+        },
+        {
+          "type": "stat",
+          "title": "Successful Deployments",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "dora_deployments_total{scenario=~\"$scenario\"}",
+              "legendFormat": "{{scenario}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {"unit": "short", "decimals": 0, "noValue": "no data"},
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+            "orientation": "auto",
+            "textMode": "auto",
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "auto"
+          },
+          "gridPos": {"h": 6, "w": 6, "x": 0, "y": 22}
+        },
+        {
+          "type": "stat",
+          "title": "Deployment Attempts",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "dora_deployment_attempts_total{scenario=~\"$scenario\"}",
+              "legendFormat": "{{scenario}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {"unit": "short", "decimals": 0, "noValue": "no data"},
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+            "orientation": "auto",
+            "textMode": "auto",
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "auto"
+          },
+          "gridPos": {"h": 6, "w": 6, "x": 6, "y": 22}
+        },
+        {
+          "type": "stat",
+          "title": "Rollbacks",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "dora_rollbacks_total{scenario=~\"$scenario\"}",
+              "legendFormat": "{{scenario}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "decimals": 0,
+              "noValue": "no data",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {"color": "green", "value": null},
+                  {"color": "yellow", "value": 1},
+                  {"color": "red", "value": 3}
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+            "orientation": "auto",
+            "textMode": "auto",
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "auto"
+          },
+          "gridPos": {"h": 6, "w": 6, "x": 12, "y": 22}
+        },
+        {
+          "type": "stat",
+          "title": "Deployment Rework Rate",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "dora_deployment_rework_rate{scenario=~\"$scenario\"}",
+              "legendFormat": "{{scenario}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "decimals": 2,
+              "min": 0,
+              "max": 1,
+              "noValue": "no data"
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+            "orientation": "auto",
+            "textMode": "auto",
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "auto"
+          },
+          "gridPos": {"h": 6, "w": 6, "x": 18, "y": 22}
         },
         {
           "type": "timeseries",
           "title": "App Error Rate by Scenario",
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "targets": [
-            {"expr": "sum by (deployment_scenario) (rate(traces_span_metrics_calls_total{http_response_status_code=~\"5..\"}[1m])) / sum by (deployment_scenario) (rate(traces_span_metrics_calls_total[1m]))", "legendFormat": "{{deployment_scenario}}"}
+            {
+              "refId": "A",
+              "expr": "sum by (deployment_scenario) (rate(traces_span_metrics_calls_total{http_response_status_code=~\"5..\"}[5m])) / sum by (deployment_scenario) (rate(traces_span_metrics_calls_total[5m]))",
+              "legendFormat": "{{deployment_scenario}}"
+            }
           ],
-          "gridPos": {"h": 8, "w": 24, "x": 0, "y": 14}
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "min": 0,
+              "max": 1,
+              "custom": {"drawStyle": "line", "lineWidth": 2, "fillOpacity": 10}
+            },
+            "overrides": []
+          },
+          "gridPos": {"h": 8, "w": 24, "x": 0, "y": 28}
         },
         {
           "type": "text",
-          "title": "DORA Metrics",
+          "title": "Data Source",
           "options": {
             "mode": "markdown",
-            "content": "Pipeline-derived DORA metrics (Deployment Frequency, Change Lead Time, Change Failure Rate, Failed Deployment Recovery Time) are computed from GitHub Actions and Argo CD events by the experiment collectors in `experiments/collect/` and exported during the pilot (Month 5, Phase 3)."
+            "content": "DORA metrics are computed from GitHub Actions run records and Argo CD snapshots by `experiments/analyze/compute_dora.py` and pushed to Pushgateway (job `cineweb_dora`), from where Prometheus scrapes them. Series: `dora_deployment_frequency_per_week`, `dora_change_lead_time_seconds`, `dora_change_failure_rate`, `dora_failed_deployment_recovery_seconds`, `dora_rollbacks_total`."
           },
-          "gridPos": {"h": 6, "w": 24, "x": 0, "y": 22}
+          "gridPos": {"h": 6, "w": 24, "x": 0, "y": 36}
         }
       ]
     }
