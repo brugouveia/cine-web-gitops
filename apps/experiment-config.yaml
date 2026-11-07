@@ -5,4 +5,4 @@ metadata:
   namespace: cine-web
 data:
   DEPLOY_ENV: "pilot"
-  DEPLOYMENT_SCENARIO: "unknown"
+  DEPLOYMENT_SCENARIO: "devsecops"
