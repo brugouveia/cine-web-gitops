@@ -23,6 +23,9 @@ spec:
         - imageReferences:
             - "ghcr.io/brugouveia/cine-web/cine-web-backend*"
             - "ghcr.io/brugouveia/cine-web/cine-web-frontend*"
+          imageRegistryCredentials:
+            secrets:
+              - ghcr-pull
           required: true
           verifyDigest: true
           failureAction: Enforce
