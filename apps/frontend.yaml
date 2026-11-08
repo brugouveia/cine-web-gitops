@@ -19,7 +19,7 @@ spec:
         - name: ghcr-pull
       containers:
         - name: frontend
-          image: ghcr.io/brugouveia/cine-web/cine-web-frontend@sha256:a063073ca3481b186eeb0188f92367af6f0926d3206f89f06f884baa876d8028
+          image: ghcr.io/brugouveia/cine-web/cine-web-frontend@sha256:484d96b29dbb08c5774ce7036114e49822c9f31b207a550e7119290c4b6e67e7
           ports:
             - containerPort: 80
           readinessProbe:
