@@ -1,0 +1,276 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-scenario-comparison
+  namespace: observability
+  labels:
+    grafana_dashboard: "1"
+data:
+  scenario-comparison.json: |-
+    {
+      "title": "CineWeb - Scenario Comparison",
+      "uid": "cineweb-scenario-comparison",
+      "timezone": "browser",
+      "schemaVersion": 39,
+      "version": 1,
+      "refresh": "30s",
+      "time": {"from": "now-30d", "to": "now"},
+      "templating": {
+        "list": [
+          {
+            "name": "scenario",
+            "label": "Scenario",
+            "type": "query",
+            "datasource": {"type": "prometheus", "uid": "prometheus"},
+            "query": {
+              "query": "label_values(dora_runs_total, scenario)",
+              "refId": "StandardVariableQuery"
+            },
+            "includeAll": true,
+            "multi": true,
+            "allValue": ".*",
+            "current": {"text": "All", "value": "$__all"},
+            "refresh": 2
+          }
+        ]
+      },
+      "panels": [
+        {
+          "type": "stat",
+          "title": "Deployment Frequency (per week)",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "dora_deployment_frequency_per_week{scenario=~\"$scenario\"}",
+              "legendFormat": "{{scenario}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {"unit": "short", "decimals": 2, "noValue": "no data"},
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+            "orientation": "auto",
+            "textMode": "auto",
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "auto"
+          },
+          "gridPos": {"h": 6, "w": 6, "x": 0, "y": 0}
+        },
+        {
+          "type": "stat",
+          "title": "Change Lead Time (median)",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "dora_change_lead_time_seconds{scenario=~\"$scenario\",stat=\"median\"}",
+              "legendFormat": "{{scenario}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {"unit": "s", "decimals": 1, "noValue": "no data"},
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+            "orientation": "auto",
+            "textMode": "auto",
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "auto"
+          },
+          "gridPos": {"h": 6, "w": 6, "x": 6, "y": 0}
+        },
+        {
+          "type": "stat",
+          "title": "Change Failure Rate",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "dora_change_failure_rate{scenario=~\"$scenario\"} * 100",
+              "legendFormat": "{{scenario}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {"unit": "percent", "decimals": 2, "min": 0, "max": 100, "noValue": "no data"},
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+            "orientation": "auto",
+            "textMode": "auto",
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "auto"
+          },
+          "gridPos": {"h": 6, "w": 6, "x": 12, "y": 0}
+        },
+        {
+          "type": "stat",
+          "title": "Failed Deployment Recovery (median)",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "dora_failed_deployment_recovery_seconds{scenario=~\"$scenario\",stat=\"median\"}",
+              "legendFormat": "{{scenario}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {"unit": "s", "decimals": 1, "noValue": "no data"},
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+            "orientation": "auto",
+            "textMode": "auto",
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "auto"
+          },
+          "gridPos": {"h": 6, "w": 6, "x": 18, "y": 0}
+        },
+        {
+          "type": "stat",
+          "title": "Pipeline and Deployment Duration (median)",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "dora_pipeline_duration_seconds{scenario=~\"$scenario\",stat=\"median\"}",
+              "legendFormat": "{{scenario}} pipeline"
+            },
+            {
+              "refId": "B",
+              "expr": "dora_deployment_duration_seconds{scenario=~\"$scenario\",stat=\"median\"}",
+              "legendFormat": "{{scenario}} deployment"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {"unit": "s", "decimals": 1, "noValue": "no data"},
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+            "orientation": "auto",
+            "textMode": "auto",
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "auto"
+          },
+          "gridPos": {"h": 6, "w": 6, "x": 0, "y": 6}
+        },
+        {
+          "type": "stat",
+          "title": "Security Gate Block Rate",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "dora_security_block_rate{scenario=~\"$scenario\"} * 100",
+              "legendFormat": "{{scenario}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {"unit": "percent", "decimals": 2, "min": 0, "max": 100, "noValue": "no data"},
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+            "orientation": "auto",
+            "textMode": "auto",
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "auto"
+          },
+          "gridPos": {"h": 6, "w": 6, "x": 6, "y": 6}
+        },
+        {
+          "type": "stat",
+          "title": "Critical Vulnerabilities",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "dora_security_vulnerabilities_total{scenario=~\"$scenario\",severity=\"critical\"}",
+              "legendFormat": "{{scenario}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {"unit": "short", "decimals": 0, "noValue": "no data"},
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+            "orientation": "auto",
+            "textMode": "auto",
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "auto"
+          },
+          "gridPos": {"h": 6, "w": 6, "x": 12, "y": 6}
+        },
+        {
+          "type": "stat",
+          "title": "SBOM Coverage",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "dora_sbom_coverage_ratio{scenario=~\"$scenario\"}",
+              "legendFormat": "{{scenario}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {"unit": "percentunit", "decimals": 2, "min": 0, "max": 1, "noValue": "no data"},
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+            "orientation": "auto",
+            "textMode": "auto",
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "auto"
+          },
+          "gridPos": {"h": 6, "w": 6, "x": 18, "y": 6}
+        },
+        {
+          "type": "timeseries",
+          "title": "Deployment Frequency per Week (last value over time)",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "dora_deployment_frequency_per_week{scenario=~\"$scenario\"}",
+              "legendFormat": "{{scenario}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "decimals": 2,
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "linear",
+                "lineWidth": 2,
+                "fillOpacity": 10,
+                "showPoints": "always",
+                "spanNulls": false
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true},
+            "tooltip": {"mode": "multi", "sort": "none"}
+          },
+          "gridPos": {"h": 8, "w": 24, "x": 0, "y": 12}
+        }
+      ]
+    }
