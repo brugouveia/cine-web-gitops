@@ -12,7 +12,7 @@ data:
       "uid": "cineweb-scenario-comparison",
       "timezone": "browser",
       "schemaVersion": 39,
-      "version": 1,
+      "version": 2,
       "refresh": "30s",
       "time": {"from": "now-30d", "to": "now"},
       "templating": {
@@ -24,6 +24,21 @@ data:
             "datasource": {"type": "prometheus", "uid": "prometheus"},
             "query": {
               "query": "label_values(dora_runs_total, scenario)",
+              "refId": "StandardVariableQuery"
+            },
+            "includeAll": true,
+            "multi": true,
+            "allValue": ".*",
+            "current": {"text": "All", "value": "$__all"},
+            "refresh": 2
+          },
+          {
+            "name": "change_type",
+            "label": "Test case",
+            "type": "query",
+            "datasource": {"type": "prometheus", "uid": "prometheus"},
+            "query": {
+              "query": "label_values(dora_case_runs_total, change_type)",
               "refId": "StandardVariableQuery"
             },
             "includeAll": true,
@@ -271,6 +286,52 @@ data:
             "tooltip": {"mode": "multi", "sort": "none"}
           },
           "gridPos": {"h": 8, "w": 24, "x": 0, "y": 12}
+        },
+        {
+          "type": "stat",
+          "title": "Mean Change Lead Time by Test Case",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "dora_case_lead_time_seconds{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
+              "legendFormat": "{{scenario}} / {{change_type}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {"unit": "s", "decimals": 1, "noValue": "no successful deployment"},
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+            "orientation": "auto",
+            "textMode": "auto",
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "auto"
+          },
+          "gridPos": {"h": 8, "w": 24, "x": 0, "y": 20}
+        },
+        {
+          "type": "timeseries",
+          "title": "Mean Change Lead Time by Test Case over Time",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "dora_case_lead_time_seconds{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
+              "legendFormat": "{{scenario}} / {{change_type}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {"unit": "s", "decimals": 1},
+            "overrides": []
+          },
+          "options": {
+            "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true},
+            "tooltip": {"mode": "multi", "sort": "none"}
+          },
+          "gridPos": {"h": 8, "w": 24, "x": 0, "y": 28}
         }
       ]
     }
