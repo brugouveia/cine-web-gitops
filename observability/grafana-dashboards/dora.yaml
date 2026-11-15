@@ -12,7 +12,7 @@ data:
       "uid": "cineweb-dora",
       "timezone": "browser",
       "schemaVersion": 39,
-      "version": 7,
+      "version": 8,
       "refresh": "30s",
       "time": {"from": "now-7d", "to": "now"},
       "templating": {
@@ -38,13 +38,14 @@ data:
         {
           "type": "stat",
           "title": "Deployment Frequency (frequência de implantação) por semana",
-          "description": "A quantidade de implantações é controlada no experimento; este indicador descreve o volume observado, não a eficiência do cenário.",
+          "description": "Conta implantações bem-sucedidas concluídas dentro do intervalo selecionado e normaliza por semana. A quantidade de implantações é controlada no experimento; este indicador descreve o volume observado, não a eficiência do cenário.",
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "targets": [
             {
               "refId": "A",
-              "expr": "dora_deployment_frequency_per_week{scenario=~\"$scenario\"}",
-              "legendFormat": "{{scenario}}"
+              "expr": "count by (scenario) ((dora_deployment_timestamp_seconds{scenario=~\"$scenario\",result=\"success\"} >= $__from/1000) and (dora_deployment_timestamp_seconds{scenario=~\"$scenario\",result=\"success\"} <= $__to/1000)) / ((($__to - $__from) / 1000) / 604800)",
+              "legendFormat": "{{scenario}}",
+              "instant": true
             }
           ],
           "fieldConfig": {

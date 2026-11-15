@@ -12,7 +12,7 @@ data:
       "uid": "cineweb-scenario-comparison",
       "timezone": "browser",
       "schemaVersion": 39,
-      "version": 6,
+      "version": 7,
       "refresh": "30s",
       "time": {"from": "now-30d", "to": "now"},
       "templating": {
@@ -394,6 +394,39 @@ data:
             "justifyMode": "auto"
           },
           "gridPos": {"h": 7, "w": 8, "x": 16, "y": 24}
+        },
+        {
+          "type": "bargauge",
+          "title": "Tempo de Entrega Automatizada — Mediana por Cenário",
+          "description": "Do início do primeiro workflow de CI/Segurança até a aplicação ficar saudável. Desconta a espera entre a validação e o disparo manual do Deploy; gatilhos automáticos não descontam. Apenas implantações bem-sucedidas; validações paralelas não são somadas.",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "experiment_automated_delivery_duration_seconds{scenario=~\"$scenario\",stat=\"median\"} / 60",
+              "legendFormat": "{{scenario}}",
+              "instant": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "m",
+              "decimals": 1,
+              "min": 0,
+              "noValue": "sem dados"
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+            "orientation": "horizontal",
+            "displayMode": "gradient",
+            "showUnfilled": true,
+            "valueMode": "color",
+            "namePlacement": "auto",
+            "sizing": "auto"
+          },
+          "gridPos": {"h": 8, "w": 24, "x": 0, "y": 31}
         }
       ]
     }
