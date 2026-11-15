@@ -8,18 +8,18 @@ metadata:
 data:
   dora.json: |-
     {
-      "title": "CineWeb - DORA Metrics",
+      "title": "CineWeb - Métricas DORA",
       "uid": "cineweb-dora",
       "timezone": "browser",
       "schemaVersion": 39,
-      "version": 3,
+      "version": 7,
       "refresh": "30s",
       "time": {"from": "now-7d", "to": "now"},
       "templating": {
         "list": [
           {
             "name": "scenario",
-            "label": "Scenario",
+            "label": "Cenário",
             "type": "query",
             "datasource": {"type": "prometheus", "uid": "prometheus"},
             "query": {
@@ -29,7 +29,7 @@ data:
             "includeAll": true,
             "multi": true,
             "allValue": ".*",
-            "current": {"text": "All", "value": "$__all"},
+            "current": {"text": "Todos", "value": "$__all"},
             "refresh": 2
           }
         ]
@@ -37,7 +37,8 @@ data:
       "panels": [
         {
           "type": "stat",
-          "title": "Deployment Frequency (per week)",
+          "title": "Deployment Frequency (frequência de implantação) por semana",
+          "description": "A quantidade de implantações é controlada no experimento; este indicador descreve o volume observado, não a eficiência do cenário.",
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "targets": [
             {
@@ -62,11 +63,11 @@ data:
             "graphMode": "area",
             "justifyMode": "auto"
           },
-          "gridPos": {"h": 6, "w": 6, "x": 0, "y": 0}
+          "gridPos": {"h": 8, "w": 8, "x": 0, "y": 0}
         },
         {
           "type": "stat",
-          "title": "Change Lead Time (median)",
+          "title": "Change Lead Time (tempo de entrega de alterações) — mediana",
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "targets": [
             {
@@ -91,11 +92,11 @@ data:
             "graphMode": "area",
             "justifyMode": "auto"
           },
-          "gridPos": {"h": 6, "w": 6, "x": 6, "y": 0}
+          "gridPos": {"h": 8, "w": 8, "x": 8, "y": 0}
         },
         {
           "type": "stat",
-          "title": "Change Failure Rate",
+          "title": "Change Fail Rate (taxa de falha das alterações)",
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "targets": [
             {
@@ -130,11 +131,11 @@ data:
             "graphMode": "area",
             "justifyMode": "auto"
           },
-          "gridPos": {"h": 6, "w": 6, "x": 12, "y": 0}
+          "gridPos": {"h": 8, "w": 8, "x": 16, "y": 0}
         },
         {
           "type": "stat",
-          "title": "Failed Deployment Recovery Time (median)",
+          "title": "Failed Deployment Recovery Time (tempo de recuperação de implantação com falha) — mediana",
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "targets": [
             {
@@ -159,104 +160,27 @@ data:
             "graphMode": "area",
             "justifyMode": "auto"
           },
-          "gridPos": {"h": 6, "w": 6, "x": 18, "y": 0}
+          "gridPos": {"h": 8, "w": 8, "x": 0, "y": 8}
         },
         {
-          "type": "timeseries",
-          "title": "Deployment Frequency by Scenario",
+          "type": "stat",
+          "title": "Deployment Rework Rate (taxa de retrabalho em implantações)",
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "targets": [
             {
               "refId": "A",
-              "expr": "dora_deployment_frequency_per_week{scenario=~\"$scenario\"}",
-              "legendFormat": "{{scenario}}"
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {"unit": "short", "custom": {"drawStyle": "line", "lineWidth": 2, "fillOpacity": 10}},
-            "overrides": []
-          },
-          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 6}
-        },
-        {
-          "type": "timeseries",
-          "title": "Change Lead Time by Scenario",
-          "datasource": {"type": "prometheus", "uid": "prometheus"},
-          "targets": [
-            {
-              "refId": "A",
-              "expr": "dora_change_lead_time_seconds{scenario=~\"$scenario\",stat=\"median\"}",
-              "legendFormat": "{{scenario}} median"
-            },
-            {
-              "refId": "B",
-              "expr": "dora_change_lead_time_seconds{scenario=~\"$scenario\",stat=\"p95\"}",
-              "legendFormat": "{{scenario}} p95"
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {"unit": "s", "custom": {"drawStyle": "line", "lineWidth": 2, "fillOpacity": 10}},
-            "overrides": []
-          },
-          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 6}
-        },
-        {
-          "type": "timeseries",
-          "title": "Change Failure Rate by Scenario",
-          "datasource": {"type": "prometheus", "uid": "prometheus"},
-          "targets": [
-            {
-              "refId": "A",
-              "expr": "dora_change_failure_rate{scenario=~\"$scenario\"}",
+              "expr": "dora_deployment_rework_rate{scenario=~\"$scenario\"}",
               "legendFormat": "{{scenario}}"
             }
           ],
           "fieldConfig": {
             "defaults": {
               "unit": "percentunit",
+              "decimals": 2,
               "min": 0,
               "max": 1,
-              "custom": {"drawStyle": "line", "lineWidth": 2, "fillOpacity": 10}
+              "noValue": "no data"
             },
-            "overrides": []
-          },
-          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 14}
-        },
-        {
-          "type": "timeseries",
-          "title": "Failed Deployment Recovery Time by Scenario",
-          "datasource": {"type": "prometheus", "uid": "prometheus"},
-          "targets": [
-            {
-              "refId": "A",
-              "expr": "dora_failed_deployment_recovery_seconds{scenario=~\"$scenario\",stat=\"median\"}",
-              "legendFormat": "{{scenario}} median"
-            },
-            {
-              "refId": "B",
-              "expr": "dora_failed_deployment_recovery_seconds{scenario=~\"$scenario\",stat=\"p95\"}",
-              "legendFormat": "{{scenario}} p95"
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {"unit": "s", "custom": {"drawStyle": "line", "lineWidth": 2, "fillOpacity": 10}},
-            "overrides": []
-          },
-          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 14}
-        },
-        {
-          "type": "stat",
-          "title": "Successful Deployments",
-          "datasource": {"type": "prometheus", "uid": "prometheus"},
-          "targets": [
-            {
-              "refId": "A",
-              "expr": "dora_deployments_total{scenario=~\"$scenario\"}",
-              "legendFormat": "{{scenario}}"
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {"unit": "short", "decimals": 0, "noValue": "no data"},
             "overrides": []
           },
           "options": {
@@ -267,36 +191,11 @@ data:
             "graphMode": "area",
             "justifyMode": "auto"
           },
-          "gridPos": {"h": 6, "w": 6, "x": 0, "y": 22}
+          "gridPos": {"h": 8, "w": 8, "x": 8, "y": 8}
         },
         {
           "type": "stat",
-          "title": "Deployment Attempts",
-          "datasource": {"type": "prometheus", "uid": "prometheus"},
-          "targets": [
-            {
-              "refId": "A",
-              "expr": "dora_deployment_attempts_total{scenario=~\"$scenario\"}",
-              "legendFormat": "{{scenario}}"
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {"unit": "short", "decimals": 0, "noValue": "no data"},
-            "overrides": []
-          },
-          "options": {
-            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
-            "orientation": "auto",
-            "textMode": "auto",
-            "colorMode": "value",
-            "graphMode": "area",
-            "justifyMode": "auto"
-          },
-          "gridPos": {"h": 6, "w": 6, "x": 6, "y": 22}
-        },
-        {
-          "type": "stat",
-          "title": "Rollbacks",
+          "title": "Reversões",
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "targets": [
             {
@@ -329,69 +228,16 @@ data:
             "graphMode": "area",
             "justifyMode": "auto"
           },
-          "gridPos": {"h": 6, "w": 6, "x": 12, "y": 22}
-        },
-        {
-          "type": "stat",
-          "title": "Deployment Rework Rate",
-          "datasource": {"type": "prometheus", "uid": "prometheus"},
-          "targets": [
-            {
-              "refId": "A",
-              "expr": "dora_deployment_rework_rate{scenario=~\"$scenario\"}",
-              "legendFormat": "{{scenario}}"
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "unit": "percentunit",
-              "decimals": 2,
-              "min": 0,
-              "max": 1,
-              "noValue": "no data"
-            },
-            "overrides": []
-          },
-          "options": {
-            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
-            "orientation": "auto",
-            "textMode": "auto",
-            "colorMode": "value",
-            "graphMode": "area",
-            "justifyMode": "auto"
-          },
-          "gridPos": {"h": 6, "w": 6, "x": 18, "y": 22}
-        },
-        {
-          "type": "timeseries",
-          "title": "App Error Rate by Scenario",
-          "datasource": {"type": "prometheus", "uid": "prometheus"},
-          "targets": [
-            {
-              "refId": "A",
-              "expr": "sum by (deployment_scenario) (rate(traces_span_metrics_calls_total{http_response_status_code=~\"5..\"}[5m])) / sum by (deployment_scenario) (rate(traces_span_metrics_calls_total[5m]))",
-              "legendFormat": "{{deployment_scenario}}"
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "unit": "percentunit",
-              "min": 0,
-              "max": 1,
-              "custom": {"drawStyle": "line", "lineWidth": 2, "fillOpacity": 10}
-            },
-            "overrides": []
-          },
-          "gridPos": {"h": 8, "w": 24, "x": 0, "y": 28}
+          "gridPos": {"h": 8, "w": 8, "x": 16, "y": 8}
         },
         {
           "type": "text",
-          "title": "Data Source",
+          "title": "Fonte dos dados",
           "options": {
             "mode": "markdown",
-            "content": "DORA metrics are computed from GitHub Actions run records and Argo CD snapshots by `experiments/analyze/compute_dora.py` and pushed to Pushgateway (job `cineweb_dora`), from where Prometheus scrapes them. Series: `dora_deployment_frequency_per_week`, `dora_change_lead_time_seconds`, `dora_change_failure_rate`, `dora_failed_deployment_recovery_seconds`, `dora_rollbacks_total`."
+            "content": "As métricas são calculadas dos registros do GitHub Actions e dos snapshots do Argo CD por `experiments/analyze/compute_dora.py`, publicadas no Pushgateway (`cineweb_dora`) e coletadas pelo Prometheus. A preparação do ambiente vai do início de `Create kind cluster` ao início de `Mark deployment start`; aparece em `dora_environment_setup_duration_seconds`."
           },
-          "gridPos": {"h": 6, "w": 24, "x": 0, "y": 36}
+          "gridPos": {"h": 6, "w": 24, "x": 0, "y": 16}
         }
       ]
     }

@@ -12,7 +12,7 @@ data:
       "uid": "cineweb-app-red",
       "timezone": "browser",
       "schemaVersion": 39,
-      "version": 2,
+      "version": 3,
       "refresh": "5s",
       "panels": [
         {
@@ -69,6 +69,40 @@ data:
             {"expr": "histogram_quantile(0.95, sum by (le, deployment_scenario) (rate(cine_web_sale_duration_seconds_bucket[1m])))", "legendFormat": "{{deployment_scenario}}"}
           ],
           "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16}
+        },
+        {
+          "type": "timeseries",
+          "title": "Taxa de erros da aplicação por Cenário",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (deployment_scenario) (rate(traces_span_metrics_calls_total{http_response_status_code=~\"5..\"}[5m])) / sum by (deployment_scenario) (rate(traces_span_metrics_calls_total[5m]))",
+              "legendFormat": "{{deployment_scenario}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "min": 0,
+              "max": 1,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 10
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 24
+          }
         }
       ]
     }
