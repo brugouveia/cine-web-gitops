@@ -12,7 +12,7 @@ data:
       "uid": "cineweb-scenario-comparison",
       "timezone": "browser",
       "schemaVersion": 39,
-      "version": 7,
+      "version": 9,
       "refresh": "30s",
       "time": {"from": "now-30d", "to": "now"},
       "templating": {
@@ -31,28 +31,43 @@ data:
             "allValue": ".*",
             "current": {"text": "Todos", "value": "$__all"},
             "refresh": 2
+          },
+          {
+            "name": "change_type",
+            "label": "Mudança controlada",
+            "type": "query",
+            "datasource": {"type": "prometheus", "uid": "prometheus"},
+            "query": {
+              "query": "label_values(dora_case_runs_total, change_type)",
+              "refId": "StandardVariableQuery"
+            },
+            "includeAll": true,
+            "multi": true,
+            "allValue": ".*",
+            "current": {"text": "Todas", "value": "$__all"},
+            "refresh": 2
           }
         ]
       },
       "panels": [
         {
           "type": "stat",
-          "title": "Duração do pipeline e da implantação — mediana",
+          "title": "Duração do pipeline e da implantação — média",
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "targets": [
             {
               "refId": "A",
-              "expr": "dora_pipeline_duration_seconds{scenario=~\"$scenario\",stat=\"median\"}",
-              "legendFormat": "{{scenario}} pipeline"
+              "expr": "dora_case_pipeline_duration_seconds{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
+              "legendFormat": "{{scenario}} / {{change_type}} pipeline"
             },
             {
               "refId": "B",
-              "expr": "dora_deployment_duration_seconds{scenario=~\"$scenario\",stat=\"median\"}",
-              "legendFormat": "{{scenario}} deployment"
+              "expr": "dora_case_deployment_duration_seconds{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
+              "legendFormat": "{{scenario}} / {{change_type}} deployment"
             }
           ],
           "fieldConfig": {
-            "defaults": {"unit": "s", "decimals": 1, "noValue": "no data"},
+            "defaults": {"unit": "s", "decimals": 1, "noValue": "sem dados"},
             "overrides": []
           },
           "options": {
@@ -67,7 +82,7 @@ data:
         },
         {
           "type": "stat",
-          "title": "Tempo de build, testes e análises de segurança — mediana",
+          "title": "Tempo de build, testes e análises de segurança — média",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -75,18 +90,18 @@ data:
           "targets": [
             {
               "refId": "A",
-              "expr": "dora_build_duration_seconds{scenario=~\"$scenario\",stat=\"median\"}",
-              "legendFormat": "{{scenario}} / build"
+              "expr": "dora_case_build_duration_seconds{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
+              "legendFormat": "{{scenario}} / {{change_type}} / build"
             },
             {
               "refId": "B",
-              "expr": "dora_test_duration_seconds{scenario=~\"$scenario\",stat=\"median\"}",
-              "legendFormat": "{{scenario}} / testes"
+              "expr": "dora_case_test_duration_seconds{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
+              "legendFormat": "{{scenario}} / {{change_type}} / testes"
             },
             {
               "refId": "C",
-              "expr": "dora_security_steps_duration_seconds{scenario=~\"$scenario\",stat=\"median\"}",
-              "legendFormat": "{{scenario}} / segurança"
+              "expr": "dora_case_security_steps_duration_seconds{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
+              "legendFormat": "{{scenario}} / {{change_type}} / segurança"
             }
           ],
           "fieldConfig": {
@@ -119,7 +134,7 @@ data:
         },
         {
           "type": "stat",
-          "title": "Tempo de preparação do ambiente — mediana por Cenário",
+          "title": "Tempo de preparação do ambiente — média por Cenário",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -127,15 +142,15 @@ data:
           "targets": [
             {
               "refId": "A",
-              "expr": "dora_environment_setup_duration_seconds{scenario=~\"$scenario\",stat=\"median\"}",
-              "legendFormat": "{{scenario}}"
+              "expr": "dora_case_environment_setup_duration_seconds{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
+              "legendFormat": "{{scenario}} / {{change_type}}"
             }
           ],
           "fieldConfig": {
             "defaults": {
               "unit": "s",
               "decimals": 1,
-              "noValue": "no data"
+              "noValue": "sem dados"
             },
             "overrides": []
           },
@@ -165,13 +180,13 @@ data:
           "targets": [
             {
               "refId": "A",
-              "expr": "dora_deployment_success_rate{scenario=~\"$scenario\"}",
-              "legendFormat": "{{scenario}} / sucesso"
+              "expr": "dora_case_deployment_success_rate{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
+              "legendFormat": "{{scenario}} / {{change_type}} / sucesso"
             },
             {
               "refId": "B",
-              "expr": "dora_deployment_failure_rate{scenario=~\"$scenario\"}",
-              "legendFormat": "{{scenario}} / falha"
+              "expr": "dora_case_deployment_failure_rate{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
+              "legendFormat": "{{scenario}} / {{change_type}} / falha"
             }
           ],
           "fieldConfig": {
@@ -199,7 +214,7 @@ data:
         },
         {
           "type": "stat",
-          "title": "Inconsistências Kubernetes no fim do Deploy",
+          "title": "Inconsistências Kubernetes no fim do Deploy — média por repetição",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -207,8 +222,8 @@ data:
           "targets": [
             {
               "refId": "A",
-              "expr": "dora_kubernetes_inconsistencies_total{scenario=~\"$scenario\"}",
-              "legendFormat": "{{scenario}}"
+              "expr": "dora_case_kubernetes_inconsistencies_mean{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
+              "legendFormat": "{{scenario}} / {{change_type}}"
             }
           ],
           "fieldConfig": {
@@ -233,11 +248,11 @@ data:
             "justifyMode": "auto"
           },
           "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16},
-          "description": "Soma dos recursos ausentes, indisponíveis ou desatualizados nos snapshots finais. Não representa drift persistente."
+          "description": "Média dos recursos ausentes, indisponíveis ou desatualizados nos snapshots finais por repetição. Não representa drift persistente."
         },
         {
           "type": "stat",
-          "title": "Vulnerabilidades detectadas, bloqueadas e implantadas",
+          "title": "Vulnerabilidades detectadas, bloqueadas e implantadas — média por repetição",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -245,18 +260,18 @@ data:
           "targets": [
             {
               "refId": "A",
-              "expr": "dora_security_vulnerabilities_total{scenario=~\"$scenario\"}",
-              "legendFormat": "{{scenario}} / detectadas {{severity}}"
+              "expr": "dora_case_security_vulnerabilities_mean{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
+              "legendFormat": "{{scenario}} / {{change_type}} / detectadas {{severity}}"
             },
             {
               "refId": "B",
-              "expr": "dora_security_blocked_vulnerabilities_total{scenario=~\"$scenario\"}",
-              "legendFormat": "{{scenario}} / bloqueadas"
+              "expr": "dora_case_security_blocked_vulnerabilities_mean{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
+              "legendFormat": "{{scenario}} / {{change_type}} / bloqueadas"
             },
             {
               "refId": "C",
-              "expr": "dora_security_reached_vulnerabilities_total{scenario=~\"$scenario\"}",
-              "legendFormat": "{{scenario}} / implantadas"
+              "expr": "dora_case_security_reached_vulnerabilities_mean{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
+              "legendFormat": "{{scenario}} / {{change_type}} / implantadas"
             }
           ],
           "fieldConfig": {
@@ -281,11 +296,11 @@ data:
             "justifyMode": "auto"
           },
           "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16},
-          "description": "Detectadas por severidade (Trivy), bloqueadas pelo security gate e que alcançaram o ambiente em execução."
+          "description": "Média por repetição das vulnerabilidades detectadas por severidade (Trivy), bloqueadas pelo security gate e que alcançaram o ambiente em execução."
         },
         {
           "type": "stat",
-          "title": "Configurações inseguras detectadas",
+          "title": "Configurações inseguras detectadas — média por repetição",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -293,8 +308,8 @@ data:
           "targets": [
             {
               "refId": "A",
-              "expr": "dora_security_misconfigurations_total{scenario=~\"$scenario\"}",
-              "legendFormat": "{{scenario}}"
+              "expr": "dora_case_security_misconfigurations_mean{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
+              "legendFormat": "{{scenario}} / {{change_type}}"
             }
           ],
           "fieldConfig": {
@@ -322,7 +337,7 @@ data:
         },
         {
           "type": "stat",
-          "title": "Artefatos sem assinatura rejeitados pelo Kyverno",
+          "title": "Artefatos sem assinatura rejeitados pelo Kyverno — média por repetição",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -330,8 +345,8 @@ data:
           "targets": [
             {
               "refId": "A",
-              "expr": "dora_kyverno_rejected_artifacts_total{scenario=~\"$scenario\"}",
-              "legendFormat": "{{scenario}}"
+              "expr": "dora_case_kyverno_rejected_artifacts_mean{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
+              "legendFormat": "{{scenario}} / {{change_type}}"
             }
           ],
           "fieldConfig": {
@@ -356,11 +371,11 @@ data:
             "justifyMode": "auto"
           },
           "gridPos": {"h": 7, "w": 8, "x": 8, "y": 24},
-          "description": "Conta imagens distintas identificadas nos eventos de rejeição da política de assinatura."
+          "description": "Média por repetição de imagens distintas identificadas nos eventos de rejeição da política de assinatura."
         },
         {
           "type": "stat",
-          "title": "Cobertura da geração de SBOM",
+          "title": "Cobertura da geração de SBOM — média por repetição",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -368,8 +383,8 @@ data:
           "targets": [
             {
               "refId": "A",
-              "expr": "dora_sbom_coverage_ratio{scenario=~\"$scenario\"}",
-              "legendFormat": "{{scenario}}"
+              "expr": "dora_case_sbom_coverage_ratio{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
+              "legendFormat": "{{scenario}} / {{change_type}}"
             }
           ],
           "fieldConfig": {
@@ -397,14 +412,14 @@ data:
         },
         {
           "type": "bargauge",
-          "title": "Tempo de Entrega Automatizada — Mediana por Cenário",
-          "description": "Do início do primeiro workflow de CI/Segurança até a aplicação ficar saudável. Desconta a espera entre a validação e o disparo manual do Deploy; gatilhos automáticos não descontam. Apenas implantações bem-sucedidas; validações paralelas não são somadas.",
+          "title": "Tempo de Entrega Automatizada — média por Cenário",
+          "description": "Do início do primeiro workflow de CI/Segurança até a aplicação ficar saudável. Desconta a espera entre a validação e o disparo manual do Deploy; gatilhos automáticos não descontam. Apenas implantações bem-sucedidas; validações paralelas não são somadas. Valor médio das repetições.",
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "targets": [
             {
               "refId": "A",
-              "expr": "experiment_automated_delivery_duration_seconds{scenario=~\"$scenario\",stat=\"median\"} / 60",
-              "legendFormat": "{{scenario}}",
+              "expr": "dora_case_automated_delivery_seconds{scenario=~\"$scenario\",change_type=~\"$change_type\"} / 60",
+              "legendFormat": "{{scenario}} / {{change_type}}",
               "instant": true
             }
           ],

@@ -12,7 +12,7 @@ data:
       "uid": "cineweb-dora",
       "timezone": "browser",
       "schemaVersion": 39,
-      "version": 8,
+      "version": 10,
       "refresh": "30s",
       "time": {"from": "now-7d", "to": "now"},
       "templating": {
@@ -31,6 +31,21 @@ data:
             "allValue": ".*",
             "current": {"text": "Todos", "value": "$__all"},
             "refresh": 2
+          },
+          {
+            "name": "change_type",
+            "label": "Mudança controlada",
+            "type": "query",
+            "datasource": {"type": "prometheus", "uid": "prometheus"},
+            "query": {
+              "query": "label_values(dora_case_runs_total, change_type)",
+              "refId": "StandardVariableQuery"
+            },
+            "includeAll": true,
+            "multi": true,
+            "allValue": ".*",
+            "current": {"text": "Todas", "value": "$__all"},
+            "refresh": 2
           }
         ]
       },
@@ -43,8 +58,8 @@ data:
           "targets": [
             {
               "refId": "A",
-              "expr": "count by (scenario) ((dora_deployment_timestamp_seconds{scenario=~\"$scenario\",result=\"success\"} >= $__from/1000) and (dora_deployment_timestamp_seconds{scenario=~\"$scenario\",result=\"success\"} <= $__to/1000)) / ((($__to - $__from) / 1000) / 604800)",
-              "legendFormat": "{{scenario}}",
+              "expr": "count by (scenario, change_type) ((dora_deployment_timestamp_seconds{scenario=~\"$scenario\",change_type=~\"$change_type\",result=\"success\"} >= $__from/1000) and (dora_deployment_timestamp_seconds{scenario=~\"$scenario\",change_type=~\"$change_type\",result=\"success\"} <= $__to/1000)) / ((($__to - $__from) / 1000) / 604800)",
+              "legendFormat": "{{scenario}} / {{change_type}}",
               "instant": true
             }
           ],
@@ -52,7 +67,7 @@ data:
             "defaults": {
               "unit": "short",
               "decimals": 2,
-              "noValue": "no data"
+              "noValue": "sem dados"
             },
             "overrides": []
           },
@@ -68,20 +83,20 @@ data:
         },
         {
           "type": "stat",
-          "title": "Change Lead Time (tempo de entrega de alterações) — mediana",
+          "title": "Change Lead Time (tempo de entrega de alterações) — média",
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "targets": [
             {
               "refId": "A",
-              "expr": "dora_change_lead_time_seconds{scenario=~\"$scenario\",stat=\"median\"}",
-              "legendFormat": "{{scenario}}"
+              "expr": "dora_case_lead_time_seconds{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
+              "legendFormat": "{{scenario}} / {{change_type}}"
             }
           ],
           "fieldConfig": {
             "defaults": {
               "unit": "s",
               "decimals": 1,
-              "noValue": "no data"
+              "noValue": "sem dados"
             },
             "overrides": []
           },
@@ -102,8 +117,8 @@ data:
           "targets": [
             {
               "refId": "A",
-              "expr": "dora_change_failure_rate{scenario=~\"$scenario\"}",
-              "legendFormat": "{{scenario}}"
+              "expr": "dora_case_change_failure_rate{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
+              "legendFormat": "{{scenario}} / {{change_type}}"
             }
           ],
           "fieldConfig": {
@@ -112,7 +127,7 @@ data:
               "decimals": 2,
               "min": 0,
               "max": 1,
-              "noValue": "no data",
+              "noValue": "sem dados",
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -136,20 +151,20 @@ data:
         },
         {
           "type": "stat",
-          "title": "Failed Deployment Recovery Time (tempo de recuperação de implantação com falha) — mediana",
+          "title": "Failed Deployment Recovery Time (tempo de recuperação de implantação com falha) — média",
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "targets": [
             {
               "refId": "A",
-              "expr": "dora_failed_deployment_recovery_seconds{scenario=~\"$scenario\",stat=\"median\"}",
-              "legendFormat": "{{scenario}}"
+              "expr": "dora_case_recovery_seconds{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
+              "legendFormat": "{{scenario}} / {{change_type}}"
             }
           ],
           "fieldConfig": {
             "defaults": {
               "unit": "s",
               "decimals": 1,
-              "noValue": "no data"
+              "noValue": "sem dados"
             },
             "overrides": []
           },
@@ -170,8 +185,8 @@ data:
           "targets": [
             {
               "refId": "A",
-              "expr": "dora_deployment_rework_rate{scenario=~\"$scenario\"}",
-              "legendFormat": "{{scenario}}"
+              "expr": "dora_case_rework_rate{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
+              "legendFormat": "{{scenario}} / {{change_type}}"
             }
           ],
           "fieldConfig": {
@@ -180,7 +195,7 @@ data:
               "decimals": 2,
               "min": 0,
               "max": 1,
-              "noValue": "no data"
+              "noValue": "sem dados"
             },
             "overrides": []
           },
@@ -196,20 +211,20 @@ data:
         },
         {
           "type": "stat",
-          "title": "Reversões",
+          "title": "Reversões (média por repetição)",
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "targets": [
             {
               "refId": "A",
-              "expr": "dora_rollbacks_total{scenario=~\"$scenario\"}",
-              "legendFormat": "{{scenario}}"
+              "expr": "dora_case_rollbacks_mean{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
+              "legendFormat": "{{scenario}} / {{change_type}}"
             }
           ],
           "fieldConfig": {
             "defaults": {
               "unit": "short",
               "decimals": 0,
-              "noValue": "no data",
+              "noValue": "sem dados",
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -236,7 +251,7 @@ data:
           "title": "Fonte dos dados",
           "options": {
             "mode": "markdown",
-            "content": "As métricas são calculadas dos registros do GitHub Actions e dos snapshots do Argo CD por `experiments/analyze/compute_dora.py`, publicadas no Pushgateway (`cineweb_dora`) e coletadas pelo Prometheus. A preparação do ambiente vai do início de `Create kind cluster` ao início de `Mark deployment start`; aparece em `dora_environment_setup_duration_seconds`."
+            "content": "As métricas são calculadas dos registros do GitHub Actions e dos snapshots do Argo CD por `experiments/analyze/compute_dora.py`, publicadas no Pushgateway (`cineweb_dora`) e coletadas pelo Prometheus. O filtro de mudança controlada usa séries por `scenario` e `change_type`; os painéis de duração exibem a estatística indicada no título e as taxas usam eventos por tentativa. Medianas e desvios-padrão das durações estão em `dora_case_duration_stats_seconds{metric=...,stat=...}`. A preparação do ambiente vai do início de `Create kind cluster` ao início de `Mark deployment start`; aparece em `dora_case_environment_setup_duration_seconds`."
           },
           "gridPos": {"h": 6, "w": 24, "x": 0, "y": 16}
         }
