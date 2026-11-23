@@ -426,6 +426,7 @@ data:
           "fieldConfig": {
             "defaults": {
               "unit": "m",
+              "displayName": "${__field.display.name}",
               "decimals": 1,
               "min": 0,
               "noValue": "sem dados"
