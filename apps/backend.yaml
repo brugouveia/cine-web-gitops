@@ -38,8 +38,6 @@ spec:
                 secretKeyRef:
                   name: postgres-secret
                   key: DATABASE_URL
-            - name: DATABASE_URL
-              value: "postgresql://postgres:postgres@127.0.0.1:1/cine-web?schema=public"
             - name: OTEL_SERVICE_NAME
               value: cine-web-backend
             - name: OTEL_EXPORTER_OTLP_ENDPOINT
