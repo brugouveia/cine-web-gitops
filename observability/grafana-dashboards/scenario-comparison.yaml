@@ -413,7 +413,7 @@ data:
         {
           "type": "bargauge",
           "title": "Tempo de Entrega Automatizada — média por Cenário",
-          "description": "Do início do primeiro workflow de CI/Segurança até a aplicação ficar saudável. Desconta a espera entre a validação e o disparo manual do Deploy; gatilhos automáticos não descontam. Apenas implantações bem-sucedidas; validações paralelas não são somadas. Valor médio das repetições.",
+          "description": "Do início do primeiro workflow de CI/Segurança até a aplicação ficar saudável. Desconta a espera entre a validação e o disparo manual do Deploy; gatilhos automáticos não descontam. Apenas implantações bem-sucedidas; cenários sem deploy concluído ficam sem dados. Valor médio das repetições.",
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "targets": [
             {
@@ -437,8 +437,8 @@ data:
             "orientation": "horizontal",
             "displayMode": "gradient",
             "showUnfilled": true,
-            "valueMode": "color",
-            "namePlacement": "auto",
+            "valueMode": "value",
+            "namePlacement": "left",
             "sizing": "auto"
           },
           "gridPos": {"h": 8, "w": 24, "x": 0, "y": 31}
