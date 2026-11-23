@@ -438,8 +438,8 @@ data:
             "orientation": "horizontal",
             "displayMode": "gradient",
             "showUnfilled": true,
-            "valueMode": "value",
-            "namePlacement": "left",
+            "valueMode": "color",
+            "namePlacement": "top",
             "sizing": "auto"
           },
           "gridPos": {"h": 8, "w": 24, "x": 0, "y": 31}
