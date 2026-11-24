@@ -12,7 +12,7 @@ data:
       "uid": "cineweb-scenario-comparison",
       "timezone": "browser",
       "schemaVersion": 39,
-      "version": 18,
+      "version": 20,
       "refresh": "30s",
       "time": {"from": "now-30d", "to": "now"},
       "templating": {
@@ -52,13 +52,13 @@ data:
       "panels": [
         {
           "type": "volkovlabs-echarts-panel",
-          "title": "Gantt médio — DevSecOps",
-          "description": "Média das repetições para cada mudança controlada. A Preparação inclui build, verificação de imagem e configuração do cluster; a espera manual foi removida. Painel fixo do cenário DevSecOps.",
+          "title": "Linha do tempo média por cenário — CI/Security em paralelo",
+          "description": "Um único gráfico agrupa Conventional, GitOps e DevSecOps. Cada barra é a média das repetições da mudança controlada filtrada. Mesmo eixo X em minutos relativos; CI e Security podem se sobrepor. A espera manual foi removida.",
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "targets": [
             {
               "refId": "A",
-              "expr": "cineweb_delivery_stage_mean_seconds{scenario=\"devsecops\",change_type=~\"$change_type\"}",
+              "expr": "cineweb_delivery_stage_mean_seconds{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
               "instant": true,
               "range": false
             }
@@ -69,7 +69,7 @@ data:
             "editor": {"format": "auto", "height": 600},
             "editorMode": "code",
             "gaode": {"key": "", "plugin": ""},
-            "getOption": "const order=['CI completo','Security','Preparação','Implantação'];const labels={ci:'CI completo',security:'Security',environment_setup:'Preparação',deployment:'Implantação'};const colors={ci:'#73BF69',security:'#B877D9',environment_setup:'#5794F2',deployment:'#FF9830'};const rows=[];for(const s of (context.panel.data.series||[])){const f={};for(const field of (s.fields||[])){const name=(field.name||'').toLowerCase();f[name]=field.values;if(field.labels){for(const key of Object.keys(field.labels)){f[key.toLowerCase()]=Array.from({length:(field.values||[]).length},()=>String(field.labels[key]));}}}const values=f.value||f.cineweb_delivery_stage_mean_seconds||[];const n=values.length;for(let i=0;i<n;i++){const stage=String(f.stage?.[i]||'');const start=Number(f.start_offset_seconds?.[i]);const end=Number(f.end_offset_seconds?.[i]);const duration=Number(values[i]);if(!labels[stage]||!Number.isFinite(start)||!Number.isFinite(end)||!Number.isFinite(duration)||end<=start){continue;}const name=labels[stage];rows.push({stage,name,start:start/60,end:end/60,duration:duration/60,scenario:String(f.scenario?.[i]||''),changeType:String(f.change_type?.[i]||''),samples:String(f.samples?.[i]||'')});}}const maxEnd=rows.reduce((m,r)=>Math.max(m,r.end),0);const fmt=v=>Number.isFinite(v)?v.toFixed(1):'—';return {animation:false,grid:{left:130,right:110,top:30,bottom:50,containLabel:true},tooltip:{trigger:'item',formatter:p=>{const r=rows[p.dataIndex];if(!r){return '';}return '<b>'+r.name+'</b><br/>Início: '+fmt(r.start)+' min<br/>Fim: '+fmt(r.end)+' min<br/>Duração: '+fmt(r.duration)+' min<br/>Cenário: '+r.scenario+'<br/>Mudança: '+r.changeType+'<br/>Amostras: '+r.samples;}},xAxis:{type:'value',min:0,max:maxEnd,name:'Minutos decorridos desde o primeiro timestamp',nameLocation:'middle',nameGap:30,axisLabel:{formatter:v=>fmt(v)+' min'},splitLine:{lineStyle:{color:'#2A2A2A'}}},yAxis:{type:'category',data:order,inverse:true,axisLabel:{color:'#CCC',fontSize:12}},series:[{type:'custom',renderItem:(params,api)=>{const r=rows[params.dataIndex];if(!r){return {type:'group',children:[]};}const y=api.coord([0,r.name])[1];const x0=api.coord([r.start,r.name])[0];const x1=api.coord([r.end,r.name])[0];const band=api.size([0,1])[1];const h=Math.max(12,band*0.45);return {type:'group',children:[{type:'rect',shape:{x:x0,y:y-h/2,width:Math.max(2,x1-x0),height:h,r:4},style:{fill:colors[r.stage],opacity:0.85}},{type:'text',style:{x:(x0+x1)/2,y:y,text:fmt(r.start)+'–'+fmt(r.end)+' min · '+fmt(r.duration)+' min',fill:'#FFF',fontSize:11,textAlign:'center',textVerticalAlign:'middle',fontWeight:600}}]};},encode:{x:0,y:2},data:rows.map(r=>({value:[r.start,r.end,r.name],row:r,itemStyle:{color:colors[r.stage]}}))}]};",
+            "getOption": "const scenarioOrder=['conventional','gitops','devsecops'];const scenarioLabels={conventional:'Conventional',gitops:'GitOps',devsecops:'DevSecOps'};const stageOrder=['ci','security','environment_setup','deployment'];const stageLabels={ci:'CI completo',security:'Security',environment_setup:'Preparação',deployment:'Implantação'};const colors={ci:'#73BF69',security:'#B877D9',environment_setup:'#5794F2',deployment:'#FF9830'};const grouped={};for(const s of (context.panel.data.series||[])){const f={};for(const field of (s.fields||[])){const name=(field.name||'').toLowerCase();f[name]=field.values;if(field.labels){for(const key of Object.keys(field.labels)){f[key.toLowerCase()]=Array.from({length:(field.values||[]).length},()=>String(field.labels[key]));}}}const values=f.value||f.cineweb_delivery_stage_mean_seconds||[];const n=values.length;for(let i=0;i<n;i++){const scenario=String(f.scenario?.[i]||'');const stage=String(f.stage?.[i]||'');const start=Number(f.start_offset_seconds?.[i]);const end=Number(f.end_offset_seconds?.[i]);const duration=Number(values[i]);if(!scenarioLabels[scenario]||!stageLabels[stage]||!Number.isFinite(start)||!Number.isFinite(end)||!Number.isFinite(duration)||end<=start){continue;}const key=scenario+'|'+stage;const row={scenario,stage,start:start/60,end:end/60,duration:duration/60,changeType:String(f.change_type?.[i]||''),samples:String(f.samples?.[i]||'')};(grouped[key]||(grouped[key]=[])).push(row);}}const categories=[];const rows=[];for(const scenario of scenarioOrder){for(const stage of stageOrder){const key=scenario+'|'+stage;const group=grouped[key];if(!group||!group.length){continue;}const category=scenarioLabels[scenario]+' · '+stageLabels[stage];categories.push(category);group.sort((a,b)=>a.changeType.localeCompare(b.changeType));group.forEach((row,idx)=>{row.category=category;row.lane=idx;row.laneCount=group.length;rows.push(row);});}}const maxEnd=rows.reduce((m,r)=>Math.max(m,r.end),0);const fmt=v=>Number.isFinite(v)?v.toFixed(1):'—';return {animation:false,grid:{left:190,right:110,top:30,bottom:55,containLabel:true},tooltip:{trigger:'item',formatter:p=>{const r=rows[p.dataIndex];if(!r){return '';}return '<b>'+r.category+'</b><br/>Início: '+fmt(r.start)+' min<br/>Fim: '+fmt(r.end)+' min<br/>Duração: '+fmt(r.duration)+' min<br/>Cenário: '+scenarioLabels[r.scenario]+'<br/>Mudança: '+r.changeType+'<br/>Amostras: '+r.samples;}},xAxis:{type:'value',min:0,max:maxEnd,name:'Minutos relativos desde o início automatizado',nameLocation:'middle',nameGap:30,axisLabel:{formatter:v=>fmt(v)+' min'},splitLine:{lineStyle:{color:'#2A2A2A'}}},yAxis:{type:'category',data:categories,inverse:true,axisLabel:{color:'#CCC',fontSize:11,lineHeight:14,formatter:v=>v.replace(' · ','\\n')},splitLine:{show:true,lineStyle:{color:'#222'}}},series:[{type:'custom',renderItem:(params,api)=>{const r=rows[params.dataIndex];if(!r){return {type:'group',children:[]};}const y0=api.coord([0,r.category])[1];const x0=api.coord([r.start,r.category])[0];const x1=api.coord([r.end,r.category])[0];const band=api.size([0,1])[1];const h=Math.max(8,band*0.62/r.laneCount);const y=y0+(r.lane-(r.laneCount-1)/2)*(h+2);return {type:'group',children:[{type:'rect',shape:{x:x0,y:y-h/2,width:Math.max(2,x1-x0),height:h,r:4},style:{fill:colors[r.stage],opacity:0.85}},{type:'text',style:{x:(x0+x1)/2,y:y,text:fmt(r.start)+'–'+fmt(r.end)+' min · '+fmt(r.duration)+' min',fill:'#FFF',fontSize:10,textAlign:'center',textVerticalAlign:'middle',fontWeight:600}}]};},encode:{x:0,y:2},data:rows.map(r=>({value:[r.start,r.end,r.category],row:r,itemStyle:{color:colors[r.stage]}}))}]};",
             "google": {"callback": "gmapReady", "key": ""},
             "map": "none",
             "renderer": "canvas",
@@ -81,73 +81,7 @@ data:
             }
           },
           "pluginVersion": "6.6.0",
-          "gridPos": {"h": 7, "w": 24, "x": 0, "y": 0}
-        },
-        {
-          "type": "volkovlabs-echarts-panel",
-          "title": "Gantt médio — GitOps",
-          "description": "Média das repetições para cada mudança controlada. A Preparação inclui build, verificação de imagem e configuração do cluster; a espera manual foi removida. Painel fixo do cenário GitOps.",
-          "datasource": {"type": "prometheus", "uid": "prometheus"},
-          "targets": [
-            {
-              "refId": "A",
-              "expr": "cineweb_delivery_stage_mean_seconds{scenario=\"gitops\",change_type=~\"$change_type\"}",
-              "instant": true,
-              "range": false
-            }
-          ],
-          "fieldConfig": {"defaults": {"unit": "short", "noValue": "—"}, "overrides": []},
-          "options": {
-            "baidu": {"callback": "bmapReady", "key": ""},
-            "editor": {"format": "auto", "height": 600},
-            "editorMode": "code",
-            "gaode": {"key": "", "plugin": ""},
-            "getOption": "const order=['CI completo','Security','Preparação','Implantação'];const labels={ci:'CI completo',security:'Security',environment_setup:'Preparação',deployment:'Implantação'};const colors={ci:'#73BF69',security:'#B877D9',environment_setup:'#5794F2',deployment:'#FF9830'};const rows=[];for(const s of (context.panel.data.series||[])){const f={};for(const field of (s.fields||[])){const name=(field.name||'').toLowerCase();f[name]=field.values;if(field.labels){for(const key of Object.keys(field.labels)){f[key.toLowerCase()]=Array.from({length:(field.values||[]).length},()=>String(field.labels[key]));}}}const values=f.value||f.cineweb_delivery_stage_mean_seconds||[];const n=values.length;for(let i=0;i<n;i++){const stage=String(f.stage?.[i]||'');const start=Number(f.start_offset_seconds?.[i]);const end=Number(f.end_offset_seconds?.[i]);const duration=Number(values[i]);if(!labels[stage]||!Number.isFinite(start)||!Number.isFinite(end)||!Number.isFinite(duration)||end<=start){continue;}const name=labels[stage];rows.push({stage,name,start:start/60,end:end/60,duration:duration/60,scenario:String(f.scenario?.[i]||''),changeType:String(f.change_type?.[i]||''),samples:String(f.samples?.[i]||'')});}}const maxEnd=rows.reduce((m,r)=>Math.max(m,r.end),0);const fmt=v=>Number.isFinite(v)?v.toFixed(1):'—';return {animation:false,grid:{left:130,right:110,top:30,bottom:50,containLabel:true},tooltip:{trigger:'item',formatter:p=>{const r=rows[p.dataIndex];if(!r){return '';}return '<b>'+r.name+'</b><br/>Início: '+fmt(r.start)+' min<br/>Fim: '+fmt(r.end)+' min<br/>Duração: '+fmt(r.duration)+' min<br/>Cenário: '+r.scenario+'<br/>Mudança: '+r.changeType+'<br/>Amostras: '+r.samples;}},xAxis:{type:'value',min:0,max:maxEnd,name:'Minutos decorridos desde o primeiro timestamp',nameLocation:'middle',nameGap:30,axisLabel:{formatter:v=>fmt(v)+' min'},splitLine:{lineStyle:{color:'#2A2A2A'}}},yAxis:{type:'category',data:order,inverse:true,axisLabel:{color:'#CCC',fontSize:12}},series:[{type:'custom',renderItem:(params,api)=>{const r=rows[params.dataIndex];if(!r){return {type:'group',children:[]};}const y=api.coord([0,r.name])[1];const x0=api.coord([r.start,r.name])[0];const x1=api.coord([r.end,r.name])[0];const band=api.size([0,1])[1];const h=Math.max(12,band*0.45);return {type:'group',children:[{type:'rect',shape:{x:x0,y:y-h/2,width:Math.max(2,x1-x0),height:h,r:4},style:{fill:colors[r.stage],opacity:0.85}},{type:'text',style:{x:(x0+x1)/2,y:y,text:fmt(r.start)+'–'+fmt(r.end)+' min · '+fmt(r.duration)+' min',fill:'#FFF',fontSize:11,textAlign:'center',textVerticalAlign:'middle',fontWeight:600}}]};},encode:{x:0,y:2},data:rows.map(r=>({value:[r.start,r.end,r.name],row:r,itemStyle:{color:colors[r.stage]}}))}]};",
-            "google": {"callback": "gmapReady", "key": ""},
-            "map": "none",
-            "renderer": "canvas",
-            "themeEditor": {"config": "{}", "name": "default"},
-            "visualEditor": {
-              "code": "return {\n  dataset: context.editor.dataset,\n  series: context.editor.series,\n};",
-              "dataset": [],
-              "series": []
-            }
-          },
-          "pluginVersion": "6.6.0",
-          "gridPos": {"h": 7, "w": 24, "x": 0, "y": 7}
-        },
-        {
-          "type": "volkovlabs-echarts-panel",
-          "title": "Gantt médio — Conventional",
-          "description": "Média das repetições para cada mudança controlada. A Preparação inclui build e configuração do cluster; não há etapa Security neste cenário. A espera manual foi removida. Painel fixo do cenário Conventional.",
-          "datasource": {"type": "prometheus", "uid": "prometheus"},
-          "targets": [
-            {
-              "refId": "A",
-              "expr": "cineweb_delivery_stage_mean_seconds{scenario=\"conventional\",change_type=~\"$change_type\"}",
-              "instant": true,
-              "range": false
-            }
-          ],
-          "fieldConfig": {"defaults": {"unit": "short", "noValue": "—"}, "overrides": []},
-          "options": {
-            "baidu": {"callback": "bmapReady", "key": ""},
-            "editor": {"format": "auto", "height": 600},
-            "editorMode": "code",
-            "gaode": {"key": "", "plugin": ""},
-            "getOption": "const order=['CI completo','Security','Preparação','Implantação'];const labels={ci:'CI completo',security:'Security',environment_setup:'Preparação',deployment:'Implantação'};const colors={ci:'#73BF69',security:'#B877D9',environment_setup:'#5794F2',deployment:'#FF9830'};const rows=[];for(const s of (context.panel.data.series||[])){const f={};for(const field of (s.fields||[])){const name=(field.name||'').toLowerCase();f[name]=field.values;if(field.labels){for(const key of Object.keys(field.labels)){f[key.toLowerCase()]=Array.from({length:(field.values||[]).length},()=>String(field.labels[key]));}}}const values=f.value||f.cineweb_delivery_stage_mean_seconds||[];const n=values.length;for(let i=0;i<n;i++){const stage=String(f.stage?.[i]||'');const start=Number(f.start_offset_seconds?.[i]);const end=Number(f.end_offset_seconds?.[i]);const duration=Number(values[i]);if(!labels[stage]||!Number.isFinite(start)||!Number.isFinite(end)||!Number.isFinite(duration)||end<=start){continue;}const name=labels[stage];rows.push({stage,name,start:start/60,end:end/60,duration:duration/60,scenario:String(f.scenario?.[i]||''),changeType:String(f.change_type?.[i]||''),samples:String(f.samples?.[i]||'')});}}const maxEnd=rows.reduce((m,r)=>Math.max(m,r.end),0);const fmt=v=>Number.isFinite(v)?v.toFixed(1):'—';return {animation:false,grid:{left:130,right:110,top:30,bottom:50,containLabel:true},tooltip:{trigger:'item',formatter:p=>{const r=rows[p.dataIndex];if(!r){return '';}return '<b>'+r.name+'</b><br/>Início: '+fmt(r.start)+' min<br/>Fim: '+fmt(r.end)+' min<br/>Duração: '+fmt(r.duration)+' min<br/>Cenário: '+r.scenario+'<br/>Mudança: '+r.changeType+'<br/>Amostras: '+r.samples;}},xAxis:{type:'value',min:0,max:maxEnd,name:'Minutos decorridos desde o primeiro timestamp',nameLocation:'middle',nameGap:30,axisLabel:{formatter:v=>fmt(v)+' min'},splitLine:{lineStyle:{color:'#2A2A2A'}}},yAxis:{type:'category',data:order,inverse:true,axisLabel:{color:'#CCC',fontSize:12}},series:[{type:'custom',renderItem:(params,api)=>{const r=rows[params.dataIndex];if(!r){return {type:'group',children:[]};}const y=api.coord([0,r.name])[1];const x0=api.coord([r.start,r.name])[0];const x1=api.coord([r.end,r.name])[0];const band=api.size([0,1])[1];const h=Math.max(12,band*0.45);return {type:'group',children:[{type:'rect',shape:{x:x0,y:y-h/2,width:Math.max(2,x1-x0),height:h,r:4},style:{fill:colors[r.stage],opacity:0.85}},{type:'text',style:{x:(x0+x1)/2,y:y,text:fmt(r.start)+'–'+fmt(r.end)+' min · '+fmt(r.duration)+' min',fill:'#FFF',fontSize:11,textAlign:'center',textVerticalAlign:'middle',fontWeight:600}}]};},encode:{x:0,y:2},data:rows.map(r=>({value:[r.start,r.end,r.name],row:r,itemStyle:{color:colors[r.stage]}}))}]};",
-            "google": {"callback": "gmapReady", "key": ""},
-            "map": "none",
-            "renderer": "canvas",
-            "themeEditor": {"config": "{}", "name": "default"},
-            "visualEditor": {
-              "code": "return {\n  dataset: context.editor.dataset,\n  series: context.editor.series,\n};",
-              "dataset": [],
-              "series": []
-            }
-          },
-          "pluginVersion": "6.6.0",
-          "gridPos": {"h": 7, "w": 24, "x": 0, "y": 14}
+          "gridPos": {"h": 16, "w": 24, "x": 0, "y": 0}
         },
         {
           "type": "stat",
@@ -189,7 +123,7 @@ data:
             "graphMode": "none",
             "justifyMode": "auto"
           },
-          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 21}
+          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16}
         },
         {
           "type": "stat",
@@ -226,7 +160,7 @@ data:
             "graphMode": "none",
             "justifyMode": "auto"
           },
-          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 28},
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 23},
           "description": "Média das repetições dos recursos ausentes, indisponíveis ou desatualizados nos snapshots finais. Não representa drift persistente."
         },
         {
@@ -274,7 +208,7 @@ data:
             "graphMode": "none",
             "justifyMode": "auto"
           },
-          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 28},
+          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 23},
           "description": "Média das repetições das vulnerabilidades detectadas por severidade (Trivy), bloqueadas pelo security gate e que alcançaram o ambiente em execução."
         },
         {
@@ -312,7 +246,7 @@ data:
             "graphMode": "none",
             "justifyMode": "auto"
           },
-          "gridPos": {"h": 7, "w": 8, "x": 0, "y": 36}
+          "gridPos": {"h": 7, "w": 8, "x": 0, "y": 31}
         },
         {
           "type": "stat",
@@ -349,7 +283,7 @@ data:
             "graphMode": "none",
             "justifyMode": "auto"
           },
-          "gridPos": {"h": 7, "w": 8, "x": 8, "y": 36},
+          "gridPos": {"h": 7, "w": 8, "x": 8, "y": 31},
           "description": "Média das repetições de imagens distintas identificadas nos eventos de rejeição da política de assinatura."
         },
         {
@@ -387,41 +321,7 @@ data:
             "graphMode": "none",
             "justifyMode": "auto"
           },
-          "gridPos": {"h": 7, "w": 8, "x": 16, "y": 36}
-        },
-        {
-          "type": "bargauge",
-          "title": "Tempo de Entrega Automatizada — média por Cenário",
-          "description": "Do início do primeiro workflow de CI/Segurança até a aplicação ficar saudável. Desconta a espera entre a validação e o disparo manual do Deploy; gatilhos automáticos não descontam. Apenas implantações bem-sucedidas; cenários sem deploy concluído ficam sem dados. Valor médio das repetições.",
-          "datasource": {"type": "prometheus", "uid": "prometheus"},
-          "targets": [
-            {
-              "refId": "A",
-              "expr": "dora_case_automated_delivery_seconds{scenario=~\"$scenario\",change_type=~\"$change_type\"} / 60",
-              "legendFormat": "{{scenario}} / {{change_type}}",
-              "instant": true
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "unit": "m",
-              "displayName": "${__field.display.name}",
-              "decimals": 1,
-              "min": 0,
-              "noValue": "sem dados"
-            },
-            "overrides": []
-          },
-          "options": {
-            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
-            "orientation": "horizontal",
-            "displayMode": "gradient",
-            "showUnfilled": true,
-            "valueMode": "color",
-            "namePlacement": "top",
-            "sizing": "auto"
-          },
-          "gridPos": {"h": 8, "w": 24, "x": 0, "y": 43}
+          "gridPos": {"h": 7, "w": 8, "x": 16, "y": 31}
         }
       ]
     }
