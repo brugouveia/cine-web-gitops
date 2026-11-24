@@ -12,7 +12,7 @@ data:
       "uid": "cineweb-scenario-comparison",
       "timezone": "browser",
       "schemaVersion": 39,
-      "version": 20,
+      "version": 22,
       "refresh": "30s",
       "time": {"from": "now-30d", "to": "now"},
       "templating": {
@@ -52,7 +52,7 @@ data:
       "panels": [
         {
           "type": "volkovlabs-echarts-panel",
-          "title": "Linha do tempo média por cenário — CI/Security em paralelo",
+          "title": "Tempo de pipeline médio por cenário",
           "description": "Um único gráfico agrupa Conventional, GitOps e DevSecOps. Cada barra é a média das repetições da mudança controlada filtrada. Mesmo eixo X em minutos relativos; CI e Security podem se sobrepor. A espera manual foi removida.",
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "targets": [
