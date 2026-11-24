@@ -12,7 +12,7 @@ data:
       "uid": "cineweb-scenario-comparison",
       "timezone": "browser",
       "schemaVersion": 39,
-      "version": 9,
+      "version": 18,
       "refresh": "30s",
       "time": {"from": "now-30d", "to": "now"},
       "templating": {
@@ -51,124 +51,103 @@ data:
       },
       "panels": [
         {
-          "type": "stat",
-          "title": "Duração do pipeline e da implantação — média",
+          "type": "volkovlabs-echarts-panel",
+          "title": "Gantt médio — DevSecOps",
+          "description": "Média das repetições para cada mudança controlada. A Preparação inclui build, verificação de imagem e configuração do cluster; a espera manual foi removida. Painel fixo do cenário DevSecOps.",
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "targets": [
             {
               "refId": "A",
-              "expr": "dora_case_pipeline_duration_seconds{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
-              "legendFormat": "{{scenario}} / {{change_type}} pipeline"
-            },
-            {
-              "refId": "B",
-              "expr": "dora_case_deployment_duration_seconds{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
-              "legendFormat": "{{scenario}} / {{change_type}} deployment"
+              "expr": "cineweb_delivery_stage_mean_seconds{scenario=\"devsecops\",change_type=~\"$change_type\"}",
+              "instant": true,
+              "range": false
             }
           ],
-          "fieldConfig": {
-            "defaults": {"unit": "s", "decimals": 1, "noValue": "sem dados"},
-            "overrides": []
-          },
+          "fieldConfig": {"defaults": {"unit": "short", "noValue": "—"}, "overrides": []},
           "options": {
-            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
-            "orientation": "auto",
-            "textMode": "auto",
-            "colorMode": "value",
-            "graphMode": "area",
-            "justifyMode": "auto"
+            "baidu": {"callback": "bmapReady", "key": ""},
+            "editor": {"format": "auto", "height": 600},
+            "editorMode": "code",
+            "gaode": {"key": "", "plugin": ""},
+            "getOption": "const order=['CI completo','Security','Preparação','Implantação'];const labels={ci:'CI completo',security:'Security',environment_setup:'Preparação',deployment:'Implantação'};const colors={ci:'#73BF69',security:'#B877D9',environment_setup:'#5794F2',deployment:'#FF9830'};const rows=[];for(const s of (context.panel.data.series||[])){const f={};for(const field of (s.fields||[])){const name=(field.name||'').toLowerCase();f[name]=field.values;if(field.labels){for(const key of Object.keys(field.labels)){f[key.toLowerCase()]=Array.from({length:(field.values||[]).length},()=>String(field.labels[key]));}}}const values=f.value||f.cineweb_delivery_stage_mean_seconds||[];const n=values.length;for(let i=0;i<n;i++){const stage=String(f.stage?.[i]||'');const start=Number(f.start_offset_seconds?.[i]);const end=Number(f.end_offset_seconds?.[i]);const duration=Number(values[i]);if(!labels[stage]||!Number.isFinite(start)||!Number.isFinite(end)||!Number.isFinite(duration)||end<=start){continue;}const name=labels[stage];rows.push({stage,name,start:start/60,end:end/60,duration:duration/60,scenario:String(f.scenario?.[i]||''),changeType:String(f.change_type?.[i]||''),samples:String(f.samples?.[i]||'')});}}const maxEnd=rows.reduce((m,r)=>Math.max(m,r.end),0);const fmt=v=>Number.isFinite(v)?v.toFixed(1):'—';return {animation:false,grid:{left:130,right:110,top:30,bottom:50,containLabel:true},tooltip:{trigger:'item',formatter:p=>{const r=rows[p.dataIndex];if(!r){return '';}return '<b>'+r.name+'</b><br/>Início: '+fmt(r.start)+' min<br/>Fim: '+fmt(r.end)+' min<br/>Duração: '+fmt(r.duration)+' min<br/>Cenário: '+r.scenario+'<br/>Mudança: '+r.changeType+'<br/>Amostras: '+r.samples;}},xAxis:{type:'value',min:0,max:maxEnd,name:'Minutos decorridos desde o primeiro timestamp',nameLocation:'middle',nameGap:30,axisLabel:{formatter:v=>fmt(v)+' min'},splitLine:{lineStyle:{color:'#2A2A2A'}}},yAxis:{type:'category',data:order,inverse:true,axisLabel:{color:'#CCC',fontSize:12}},series:[{type:'custom',renderItem:(params,api)=>{const r=rows[params.dataIndex];if(!r){return {type:'group',children:[]};}const y=api.coord([0,r.name])[1];const x0=api.coord([r.start,r.name])[0];const x1=api.coord([r.end,r.name])[0];const band=api.size([0,1])[1];const h=Math.max(12,band*0.45);return {type:'group',children:[{type:'rect',shape:{x:x0,y:y-h/2,width:Math.max(2,x1-x0),height:h,r:4},style:{fill:colors[r.stage],opacity:0.85}},{type:'text',style:{x:(x0+x1)/2,y:y,text:fmt(r.start)+'–'+fmt(r.end)+' min · '+fmt(r.duration)+' min',fill:'#FFF',fontSize:11,textAlign:'center',textVerticalAlign:'middle',fontWeight:600}}]};},encode:{x:0,y:2},data:rows.map(r=>({value:[r.start,r.end,r.name],row:r,itemStyle:{color:colors[r.stage]}}))}]};",
+            "google": {"callback": "gmapReady", "key": ""},
+            "map": "none",
+            "renderer": "canvas",
+            "themeEditor": {"config": "{}", "name": "default"},
+            "visualEditor": {
+              "code": "return {\n  dataset: context.editor.dataset,\n  series: context.editor.series,\n};",
+              "dataset": [],
+              "series": []
+            }
           },
-          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0}
+          "pluginVersion": "6.6.0",
+          "gridPos": {"h": 7, "w": 24, "x": 0, "y": 0}
         },
         {
-          "type": "stat",
-          "title": "Tempo de build, testes e análises de segurança — média",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
+          "type": "volkovlabs-echarts-panel",
+          "title": "Gantt médio — GitOps",
+          "description": "Média das repetições para cada mudança controlada. A Preparação inclui build, verificação de imagem e configuração do cluster; a espera manual foi removida. Painel fixo do cenário GitOps.",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "targets": [
             {
               "refId": "A",
-              "expr": "dora_case_build_duration_seconds{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
-              "legendFormat": "{{scenario}} / {{change_type}} / build"
-            },
-            {
-              "refId": "B",
-              "expr": "dora_case_test_duration_seconds{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
-              "legendFormat": "{{scenario}} / {{change_type}} / testes"
-            },
-            {
-              "refId": "C",
-              "expr": "dora_case_security_steps_duration_seconds{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
-              "legendFormat": "{{scenario}} / {{change_type}} / segurança"
+              "expr": "cineweb_delivery_stage_mean_seconds{scenario=\"gitops\",change_type=~\"$change_type\"}",
+              "instant": true,
+              "range": false
             }
           ],
-          "fieldConfig": {
-            "defaults": {
-              "unit": "s",
-              "noValue": "sem dados"
-            },
-            "overrides": []
-          },
+          "fieldConfig": {"defaults": {"unit": "short", "noValue": "—"}, "overrides": []},
           "options": {
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "orientation": "auto",
-            "textMode": "auto",
-            "colorMode": "value",
-            "graphMode": "none",
-            "justifyMode": "auto"
+            "baidu": {"callback": "bmapReady", "key": ""},
+            "editor": {"format": "auto", "height": 600},
+            "editorMode": "code",
+            "gaode": {"key": "", "plugin": ""},
+            "getOption": "const order=['CI completo','Security','Preparação','Implantação'];const labels={ci:'CI completo',security:'Security',environment_setup:'Preparação',deployment:'Implantação'};const colors={ci:'#73BF69',security:'#B877D9',environment_setup:'#5794F2',deployment:'#FF9830'};const rows=[];for(const s of (context.panel.data.series||[])){const f={};for(const field of (s.fields||[])){const name=(field.name||'').toLowerCase();f[name]=field.values;if(field.labels){for(const key of Object.keys(field.labels)){f[key.toLowerCase()]=Array.from({length:(field.values||[]).length},()=>String(field.labels[key]));}}}const values=f.value||f.cineweb_delivery_stage_mean_seconds||[];const n=values.length;for(let i=0;i<n;i++){const stage=String(f.stage?.[i]||'');const start=Number(f.start_offset_seconds?.[i]);const end=Number(f.end_offset_seconds?.[i]);const duration=Number(values[i]);if(!labels[stage]||!Number.isFinite(start)||!Number.isFinite(end)||!Number.isFinite(duration)||end<=start){continue;}const name=labels[stage];rows.push({stage,name,start:start/60,end:end/60,duration:duration/60,scenario:String(f.scenario?.[i]||''),changeType:String(f.change_type?.[i]||''),samples:String(f.samples?.[i]||'')});}}const maxEnd=rows.reduce((m,r)=>Math.max(m,r.end),0);const fmt=v=>Number.isFinite(v)?v.toFixed(1):'—';return {animation:false,grid:{left:130,right:110,top:30,bottom:50,containLabel:true},tooltip:{trigger:'item',formatter:p=>{const r=rows[p.dataIndex];if(!r){return '';}return '<b>'+r.name+'</b><br/>Início: '+fmt(r.start)+' min<br/>Fim: '+fmt(r.end)+' min<br/>Duração: '+fmt(r.duration)+' min<br/>Cenário: '+r.scenario+'<br/>Mudança: '+r.changeType+'<br/>Amostras: '+r.samples;}},xAxis:{type:'value',min:0,max:maxEnd,name:'Minutos decorridos desde o primeiro timestamp',nameLocation:'middle',nameGap:30,axisLabel:{formatter:v=>fmt(v)+' min'},splitLine:{lineStyle:{color:'#2A2A2A'}}},yAxis:{type:'category',data:order,inverse:true,axisLabel:{color:'#CCC',fontSize:12}},series:[{type:'custom',renderItem:(params,api)=>{const r=rows[params.dataIndex];if(!r){return {type:'group',children:[]};}const y=api.coord([0,r.name])[1];const x0=api.coord([r.start,r.name])[0];const x1=api.coord([r.end,r.name])[0];const band=api.size([0,1])[1];const h=Math.max(12,band*0.45);return {type:'group',children:[{type:'rect',shape:{x:x0,y:y-h/2,width:Math.max(2,x1-x0),height:h,r:4},style:{fill:colors[r.stage],opacity:0.85}},{type:'text',style:{x:(x0+x1)/2,y:y,text:fmt(r.start)+'–'+fmt(r.end)+' min · '+fmt(r.duration)+' min',fill:'#FFF',fontSize:11,textAlign:'center',textVerticalAlign:'middle',fontWeight:600}}]};},encode:{x:0,y:2},data:rows.map(r=>({value:[r.start,r.end,r.name],row:r,itemStyle:{color:colors[r.stage]}}))}]};",
+            "google": {"callback": "gmapReady", "key": ""},
+            "map": "none",
+            "renderer": "canvas",
+            "themeEditor": {"config": "{}", "name": "default"},
+            "visualEditor": {
+              "code": "return {\n  dataset: context.editor.dataset,\n  series: context.editor.series,\n};",
+              "dataset": [],
+              "series": []
+            }
           },
-          "gridPos": {
-            "h": 8,
-            "w": 12,
-            "x": 12,
-            "y": 0
-          }
+          "pluginVersion": "6.6.0",
+          "gridPos": {"h": 7, "w": 24, "x": 0, "y": 7}
         },
         {
-          "type": "stat",
-          "title": "Tempo de preparação do ambiente — média por Cenário",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
+          "type": "volkovlabs-echarts-panel",
+          "title": "Gantt médio — Conventional",
+          "description": "Média das repetições para cada mudança controlada. A Preparação inclui build e configuração do cluster; não há etapa Security neste cenário. A espera manual foi removida. Painel fixo do cenário Conventional.",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "targets": [
             {
               "refId": "A",
-              "expr": "dora_case_environment_setup_duration_seconds{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
-              "legendFormat": "{{scenario}} / {{change_type}}"
+              "expr": "cineweb_delivery_stage_mean_seconds{scenario=\"conventional\",change_type=~\"$change_type\"}",
+              "instant": true,
+              "range": false
             }
           ],
-          "fieldConfig": {
-            "defaults": {
-              "unit": "s",
-              "decimals": 1,
-              "noValue": "sem dados"
-            },
-            "overrides": []
-          },
+          "fieldConfig": {"defaults": {"unit": "short", "noValue": "—"}, "overrides": []},
           "options": {
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "orientation": "auto",
-            "textMode": "auto",
-            "colorMode": "value",
-            "graphMode": "area",
-            "justifyMode": "auto"
+            "baidu": {"callback": "bmapReady", "key": ""},
+            "editor": {"format": "auto", "height": 600},
+            "editorMode": "code",
+            "gaode": {"key": "", "plugin": ""},
+            "getOption": "const order=['CI completo','Security','Preparação','Implantação'];const labels={ci:'CI completo',security:'Security',environment_setup:'Preparação',deployment:'Implantação'};const colors={ci:'#73BF69',security:'#B877D9',environment_setup:'#5794F2',deployment:'#FF9830'};const rows=[];for(const s of (context.panel.data.series||[])){const f={};for(const field of (s.fields||[])){const name=(field.name||'').toLowerCase();f[name]=field.values;if(field.labels){for(const key of Object.keys(field.labels)){f[key.toLowerCase()]=Array.from({length:(field.values||[]).length},()=>String(field.labels[key]));}}}const values=f.value||f.cineweb_delivery_stage_mean_seconds||[];const n=values.length;for(let i=0;i<n;i++){const stage=String(f.stage?.[i]||'');const start=Number(f.start_offset_seconds?.[i]);const end=Number(f.end_offset_seconds?.[i]);const duration=Number(values[i]);if(!labels[stage]||!Number.isFinite(start)||!Number.isFinite(end)||!Number.isFinite(duration)||end<=start){continue;}const name=labels[stage];rows.push({stage,name,start:start/60,end:end/60,duration:duration/60,scenario:String(f.scenario?.[i]||''),changeType:String(f.change_type?.[i]||''),samples:String(f.samples?.[i]||'')});}}const maxEnd=rows.reduce((m,r)=>Math.max(m,r.end),0);const fmt=v=>Number.isFinite(v)?v.toFixed(1):'—';return {animation:false,grid:{left:130,right:110,top:30,bottom:50,containLabel:true},tooltip:{trigger:'item',formatter:p=>{const r=rows[p.dataIndex];if(!r){return '';}return '<b>'+r.name+'</b><br/>Início: '+fmt(r.start)+' min<br/>Fim: '+fmt(r.end)+' min<br/>Duração: '+fmt(r.duration)+' min<br/>Cenário: '+r.scenario+'<br/>Mudança: '+r.changeType+'<br/>Amostras: '+r.samples;}},xAxis:{type:'value',min:0,max:maxEnd,name:'Minutos decorridos desde o primeiro timestamp',nameLocation:'middle',nameGap:30,axisLabel:{formatter:v=>fmt(v)+' min'},splitLine:{lineStyle:{color:'#2A2A2A'}}},yAxis:{type:'category',data:order,inverse:true,axisLabel:{color:'#CCC',fontSize:12}},series:[{type:'custom',renderItem:(params,api)=>{const r=rows[params.dataIndex];if(!r){return {type:'group',children:[]};}const y=api.coord([0,r.name])[1];const x0=api.coord([r.start,r.name])[0];const x1=api.coord([r.end,r.name])[0];const band=api.size([0,1])[1];const h=Math.max(12,band*0.45);return {type:'group',children:[{type:'rect',shape:{x:x0,y:y-h/2,width:Math.max(2,x1-x0),height:h,r:4},style:{fill:colors[r.stage],opacity:0.85}},{type:'text',style:{x:(x0+x1)/2,y:y,text:fmt(r.start)+'–'+fmt(r.end)+' min · '+fmt(r.duration)+' min',fill:'#FFF',fontSize:11,textAlign:'center',textVerticalAlign:'middle',fontWeight:600}}]};},encode:{x:0,y:2},data:rows.map(r=>({value:[r.start,r.end,r.name],row:r,itemStyle:{color:colors[r.stage]}}))}]};",
+            "google": {"callback": "gmapReady", "key": ""},
+            "map": "none",
+            "renderer": "canvas",
+            "themeEditor": {"config": "{}", "name": "default"},
+            "visualEditor": {
+              "code": "return {\n  dataset: context.editor.dataset,\n  series: context.editor.series,\n};",
+              "dataset": [],
+              "series": []
+            }
           },
-          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8}
+          "pluginVersion": "6.6.0",
+          "gridPos": {"h": 7, "w": 24, "x": 0, "y": 14}
         },
         {
           "type": "stat",
@@ -210,11 +189,11 @@ data:
             "graphMode": "none",
             "justifyMode": "auto"
           },
-          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8}
+          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 21}
         },
         {
           "type": "stat",
-          "title": "Inconsistências Kubernetes no fim do Deploy — média por repetição",
+          "title": "Inconsistências Kubernetes no fim do Deploy — média das repetições",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -247,12 +226,12 @@ data:
             "graphMode": "none",
             "justifyMode": "auto"
           },
-          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16},
-          "description": "Média dos recursos ausentes, indisponíveis ou desatualizados nos snapshots finais por repetição. Não representa drift persistente."
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 28},
+          "description": "Média das repetições dos recursos ausentes, indisponíveis ou desatualizados nos snapshots finais. Não representa drift persistente."
         },
         {
           "type": "stat",
-          "title": "Vulnerabilidades detectadas, bloqueadas e implantadas — média por repetição",
+          "title": "Vulnerabilidades detectadas, bloqueadas e implantadas — média das repetições",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -295,12 +274,12 @@ data:
             "graphMode": "none",
             "justifyMode": "auto"
           },
-          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16},
-          "description": "Média por repetição das vulnerabilidades detectadas por severidade (Trivy), bloqueadas pelo security gate e que alcançaram o ambiente em execução."
+          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 28},
+          "description": "Média das repetições das vulnerabilidades detectadas por severidade (Trivy), bloqueadas pelo security gate e que alcançaram o ambiente em execução."
         },
         {
           "type": "stat",
-          "title": "Configurações inseguras detectadas — média por repetição",
+          "title": "Configurações inseguras detectadas — média das repetições",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -333,11 +312,11 @@ data:
             "graphMode": "none",
             "justifyMode": "auto"
           },
-          "gridPos": {"h": 7, "w": 8, "x": 0, "y": 24}
+          "gridPos": {"h": 7, "w": 8, "x": 0, "y": 36}
         },
         {
           "type": "stat",
-          "title": "Artefatos sem assinatura rejeitados pelo Kyverno — média por repetição",
+          "title": "Artefatos sem assinatura rejeitados pelo Kyverno — média das repetições",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -370,12 +349,12 @@ data:
             "graphMode": "none",
             "justifyMode": "auto"
           },
-          "gridPos": {"h": 7, "w": 8, "x": 8, "y": 24},
-          "description": "Média por repetição de imagens distintas identificadas nos eventos de rejeição da política de assinatura."
+          "gridPos": {"h": 7, "w": 8, "x": 8, "y": 36},
+          "description": "Média das repetições de imagens distintas identificadas nos eventos de rejeição da política de assinatura."
         },
         {
           "type": "stat",
-          "title": "Cobertura da geração de SBOM — média por repetição",
+          "title": "Cobertura da geração de SBOM — média das repetições",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -408,7 +387,7 @@ data:
             "graphMode": "none",
             "justifyMode": "auto"
           },
-          "gridPos": {"h": 7, "w": 8, "x": 16, "y": 24}
+          "gridPos": {"h": 7, "w": 8, "x": 16, "y": 36}
         },
         {
           "type": "bargauge",
@@ -442,7 +421,7 @@ data:
             "namePlacement": "top",
             "sizing": "auto"
           },
-          "gridPos": {"h": 8, "w": 24, "x": 0, "y": 31}
+          "gridPos": {"h": 8, "w": 24, "x": 0, "y": 43}
         }
       ]
     }
