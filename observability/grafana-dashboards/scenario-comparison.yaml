@@ -12,7 +12,7 @@ data:
       "uid": "cineweb-scenario-comparison",
       "timezone": "browser",
       "schemaVersion": 39,
-      "version": 22,
+      "version": 24,
       "refresh": "30s",
       "time": {"from": "now-30d", "to": "now"},
       "templating": {
@@ -165,7 +165,7 @@ data:
         },
         {
           "type": "stat",
-          "title": "Vulnerabilidades detectadas, bloqueadas e implantadas — média das repetições",
+          "title": "Vulnerabilidades detectadas, bloqueadas e implantadas no ambiente — média das repetições",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -184,7 +184,12 @@ data:
             {
               "refId": "C",
               "expr": "dora_case_security_reached_vulnerabilities_mean{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
-              "legendFormat": "{{scenario}} / {{change_type}} / implantadas"
+              "legendFormat": "{{scenario}} / {{change_type}} / achados na imagem"
+            },
+            {
+              "refId": "D",
+              "expr": "dora_case_security_deployed_vulnerabilities_mean{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
+              "legendFormat": "{{scenario}} / {{change_type}} / efetivas no ambiente"
             }
           ],
           "fieldConfig": {
@@ -209,7 +214,7 @@ data:
             "justifyMode": "auto"
           },
           "gridPos": {"h": 8, "w": 12, "x": 12, "y": 23},
-          "description": "Média das repetições das vulnerabilidades detectadas por severidade (Trivy), bloqueadas pelo security gate e que alcançaram o ambiente em execução."
+          "description": "Média das repetições de cada mudança controlada: detectadas por severidade, bloqueadas pelo gate, achados na imagem e HIGH/CRITICAL deduplicados por vulnerabilidade, componente e versão efetivamente implantados."
         },
         {
           "type": "stat",
