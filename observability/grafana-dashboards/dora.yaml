@@ -58,6 +58,7 @@ data:
           "targets": [
             {
               "refId": "A",
+              "instant": true,
               "expr": "count by (scenario, change_type) ((dora_deployment_timestamp_seconds{scenario=~\"$scenario\",change_type=~\"$change_type\",result=\"success\"} >= $__from/1000) and (dora_deployment_timestamp_seconds{scenario=~\"$scenario\",change_type=~\"$change_type\",result=\"success\"} <= $__to/1000)) / ((($__to - $__from) / 1000) / 604800)",
               "legendFormat": "{{scenario}} / {{change_type}}",
               "instant": true
@@ -88,6 +89,7 @@ data:
           "targets": [
             {
               "refId": "A",
+              "instant": true,
               "expr": "dora_case_lead_time_seconds{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
               "legendFormat": "{{scenario}} / {{change_type}}"
             }
@@ -117,6 +119,7 @@ data:
           "targets": [
             {
               "refId": "A",
+              "instant": true,
               "expr": "dora_case_change_failure_rate{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
               "legendFormat": "{{scenario}} / {{change_type}}"
             }
@@ -156,6 +159,7 @@ data:
           "targets": [
             {
               "refId": "A",
+              "instant": true,
               "expr": "dora_case_recovery_seconds{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
               "legendFormat": "{{scenario}} / {{change_type}}"
             }
@@ -185,6 +189,7 @@ data:
           "targets": [
             {
               "refId": "A",
+              "instant": true,
               "expr": "dora_case_rework_rate{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
               "legendFormat": "{{scenario}} / {{change_type}}"
             }
@@ -216,6 +221,7 @@ data:
           "targets": [
             {
               "refId": "A",
+              "instant": true,
               "expr": "dora_case_rollbacks_mean{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
               "legendFormat": "{{scenario}} / {{change_type}}"
             }

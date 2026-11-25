@@ -58,6 +58,7 @@ data:
           "targets": [
             {
               "refId": "A",
+              "instant": true,
               "expr": "cineweb_delivery_stage_mean_seconds{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
               "instant": true,
               "range": false
@@ -93,11 +94,13 @@ data:
           "targets": [
             {
               "refId": "A",
+              "instant": true,
               "expr": "dora_case_deployment_success_rate{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
               "legendFormat": "{{scenario}} / {{change_type}} / sucesso"
             },
             {
               "refId": "B",
+              "instant": true,
               "expr": "dora_case_deployment_failure_rate{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
               "legendFormat": "{{scenario}} / {{change_type}} / falha"
             }
@@ -135,6 +138,7 @@ data:
           "targets": [
             {
               "refId": "A",
+              "instant": true,
               "expr": "dora_case_kubernetes_inconsistencies_mean{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
               "legendFormat": "{{scenario}} / {{change_type}}"
             }
@@ -173,21 +177,25 @@ data:
           "targets": [
             {
               "refId": "A",
+              "instant": true,
               "expr": "dora_case_security_vulnerabilities_mean{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
               "legendFormat": "{{scenario}} / {{change_type}} / detectadas {{severity}}"
             },
             {
               "refId": "B",
+              "instant": true,
               "expr": "dora_case_security_blocked_vulnerabilities_mean{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
               "legendFormat": "{{scenario}} / {{change_type}} / bloqueadas"
             },
             {
               "refId": "C",
+              "instant": true,
               "expr": "dora_case_security_reached_vulnerabilities_mean{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
               "legendFormat": "{{scenario}} / {{change_type}} / achados na imagem"
             },
             {
               "refId": "D",
+              "instant": true,
               "expr": "dora_case_security_deployed_vulnerabilities_mean{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
               "legendFormat": "{{scenario}} / {{change_type}} / efetivas no ambiente"
             }
@@ -226,6 +234,7 @@ data:
           "targets": [
             {
               "refId": "A",
+              "instant": true,
               "expr": "dora_case_security_misconfigurations_mean{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
               "legendFormat": "{{scenario}} / {{change_type}}"
             }
@@ -263,6 +272,7 @@ data:
           "targets": [
             {
               "refId": "A",
+              "instant": true,
               "expr": "dora_case_kyverno_rejected_artifacts_mean{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
               "legendFormat": "{{scenario}} / {{change_type}}"
             }
@@ -301,6 +311,7 @@ data:
           "targets": [
             {
               "refId": "A",
+              "instant": true,
               "expr": "dora_case_sbom_coverage_ratio{scenario=~\"$scenario\",change_type=~\"$change_type\"}",
               "legendFormat": "{{scenario}} / {{change_type}}"
             }
