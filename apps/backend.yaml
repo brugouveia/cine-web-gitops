@@ -19,7 +19,7 @@ spec:
         - name: ghcr-pull
       initContainers:
         - name: prisma-migrate
-          image: ghcr.io/brugouveia/cine-web/cine-web-backend@sha256:f1994751227eb201db0f434af520bdf1cb7426558eb64c295d63008e7652539f
+          image: ghcr.io/brugouveia/cine-web/cine-web-backend@sha256:e998b010ab4e1462f8232afe2f1f6d886c90f768ad2a58a63244629c9337a0c7
           command: ["npx", "prisma", "migrate", "deploy"]
           env:
             - name: DATABASE_URL
@@ -29,7 +29,7 @@ spec:
                   key: DATABASE_URL
       containers:
         - name: backend
-          image: ghcr.io/brugouveia/cine-web/cine-web-backend@sha256:f1994751227eb201db0f434af520bdf1cb7426558eb64c295d63008e7652539f
+          image: ghcr.io/brugouveia/cine-web/cine-web-backend@sha256:e998b010ab4e1462f8232afe2f1f6d886c90f768ad2a58a63244629c9337a0c7
           ports:
             - containerPort: 3000
           env:
