@@ -13,6 +13,7 @@ spec:
     path: apps
     directory:
       recurse: true
+      exclude: "kyverno/*"
   destination:
     server: https://kubernetes.default.svc
     namespace: cine-web
