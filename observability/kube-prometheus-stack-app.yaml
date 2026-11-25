@@ -21,14 +21,10 @@ spec:
           admin:
             existingSecret: grafana-admin
           env:
-            - name: GF_AUTH_ANONYMOUS_ENABLED
-              value: "true"
-            - name: GF_AUTH_ANONYMOUS_ORG_ROLE
-              value: Viewer
-            - name: GF_PLUGINS_DISABLE_PLUGINS
-              value: grafana-lokiexplore-app
-            - name: GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS
-              value: volkovlabs-echarts-panel
+            GF_AUTH_ANONYMOUS_ENABLED: "true"
+            GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+            GF_PLUGINS_DISABLE_PLUGINS: grafana-lokiexplore-app
+            GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS: volkovlabs-echarts-panel
           sidecar:
             dashboards:
               enabled: true
