@@ -12,7 +12,7 @@ data:
       "uid": "cineweb-scenario-comparison",
       "timezone": "browser",
       "schemaVersion": 39,
-      "version": 24,
+      "version": 25,
       "refresh": "30s",
       "time": {"from": "now-30d", "to": "now"},
       "templating": {
@@ -164,7 +164,7 @@ data:
             "graphMode": "none",
             "justifyMode": "auto"
           },
-          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 23},
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16},
           "description": "Média das repetições dos recursos ausentes, indisponíveis ou desatualizados nos snapshots finais. Não representa drift persistente."
         },
         {
@@ -260,7 +260,7 @@ data:
             "graphMode": "none",
             "justifyMode": "auto"
           },
-          "gridPos": {"h": 7, "w": 24, "x": 0, "y": 31}
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 23}
         },
         {
           "type": "stat",
@@ -307,7 +307,7 @@ data:
             "graphMode": "none",
             "justifyMode": "auto"
           },
-          "gridPos": {"h": 7, "w": 8, "x": 0, "y": 38}
+          "gridPos": {"h": 7, "w": 8, "x": 0, "y": 31}
         },
         {
           "type": "stat",
@@ -345,7 +345,7 @@ data:
             "graphMode": "none",
             "justifyMode": "auto"
           },
-          "gridPos": {"h": 7, "w": 8, "x": 8, "y": 38},
+          "gridPos": {"h": 7, "w": 8, "x": 8, "y": 31},
           "description": "Média das repetições de imagens distintas identificadas nos eventos de rejeição da política de assinatura."
         },
         {
@@ -384,7 +384,7 @@ data:
             "graphMode": "none",
             "justifyMode": "auto"
           },
-          "gridPos": {"h": 7, "w": 8, "x": 16, "y": 38}
+          "gridPos": {"h": 7, "w": 8, "x": 16, "y": 31}
         }
       ]
     }
