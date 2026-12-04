@@ -56,6 +56,10 @@ spec:
                   name: experiment-config
                   key: DEPLOYMENT_SCENARIO
                   optional: true
+          # experiment: invalid_k8s_config - configuracao insegura injetada
+          securityContext:
+            privileged: true
+            allowPrivilegeEscalation: true
           readinessProbe:
             httpGet:
               path: /health
